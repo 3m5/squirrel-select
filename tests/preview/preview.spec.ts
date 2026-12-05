@@ -24,3 +24,12 @@ test('open', async ({ page }) => {
   await openPicker(page, select)
   await expect(page).toHaveScreenshot('open.png')
 })
+
+test('the fallback script turns itself off where base-select is on', async ({ page }) => {
+  const withPrefs = project() === 'firefox-preview'
+  const scripts: string[] = []
+  page.on('request', r => { if (r.url().endsWith('.js')) scripts.push(r.url().split('/').pop()!) })
+  await page.goto('examples/fallback.html')
+  await page.waitForLoadState('networkidle')
+  expect(scripts).toEqual(withPrefs ? ['fallback.js'] : ['fallback.js', 'fallback-skin.js'])
+})

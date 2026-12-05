@@ -1,8 +1,11 @@
 @layer squirrel {
   /* mirrors the open list in picker.css; reads only the --_sqs-* values copied from the select */
+  .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"])))[data-sqs-open]:not(:user-invalid, [aria-invalid="true"]) {
+    border-color: var(--_sqs-border-color-open);
+  }
+
   .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"])))[data-sqs-open] {
-    border-color: var(--_sqs-accent);
-    background-image: var(--sqs-arrow-image-open, var(--_sqs-chevron));
+    background-image: var(--_sqs-chevron-open);
   }
 
   /* the container sits next to the select in the page; it must not take a grid cell or a flex gap */
@@ -16,46 +19,50 @@
     inset-block-start: anchor(bottom);
     inset-inline-start: anchor(inside);
     box-sizing: border-box;
-    min-inline-size: anchor-size(width);
-    max-inline-size: min(calc(100vw - 1rem), max(anchor-size(width), 24em));
-    max-block-size: min(var(--_sqs-list-max), 100dvh - 1rem);
-    margin: .25em 0;
-    padding: .25em;
+    min-inline-size: min(100vw - 1rem, max(anchor-size(width), var(--_sqs-list-min-width)));
+    max-inline-size: min(100vw - 1rem, max(anchor-size(width), var(--_sqs-list-max-width)));
+    max-block-size: min(var(--_sqs-list-max-height), 100dvh - 1rem);
+    margin: var(--_sqs-list-offset) 0;
+    padding: var(--_sqs-list-padding);
     overflow: auto;
     overscroll-behavior: contain;
     font: inherit;
-    color: var(--_sqs-text);
-    background-color: var(--_sqs-surface);
-    border: var(--_sqs-border-width) solid var(--_sqs-border);
-    border-radius: var(--_sqs-radius-panel);
-    box-shadow: var(--_sqs-shadow);
+    color: var(--_sqs-option-text);
+    background-color: var(--_sqs-list-bg);
+    border: solid var(--_sqs-list-border-color);
+    border-width: var(--_sqs-list-border-width);
+    border-radius: var(--_sqs-list-radius);
+    box-shadow: var(--_sqs-list-shadow);
   }
 
   .sqs-fb-option {
     display: flex;
     align-items: center;
     gap: var(--_sqs-gap);
-    min-block-size: 2em;
-    padding: var(--_sqs-option-pad) .5em;
-    border-radius: var(--_sqs-radius-option);
+    box-sizing: border-box;
+    min-block-size: var(--_sqs-option-height);
+    padding: var(--_sqs-option-pad-block) var(--_sqs-option-pad-inline);
+    border-radius: var(--_sqs-option-radius);
     overflow-wrap: anywhere;
     cursor: pointer;
   }
 
-  /* like ::checkmark, every option keeps the space, only the selected one shows it */
+  /* like ::checkmark, every option keeps the space, only the selected one shows it; a size of 0px takes the gap too */
   .sqs-fb-option::before {
     content: "";
     flex: none;
-    inline-size: .875em;
-    block-size: .875em;
-    background-color: var(--_sqs-accent);
-    mask: var(--_sqs-check) center / contain no-repeat;
+    inline-size: var(--_sqs-checkmark-size);
+    block-size: var(--_sqs-checkmark-size);
+    margin-inline-end: min(0px, var(--_sqs-checkmark-size) * 99 - var(--_sqs-gap));
+    background-color: var(--_sqs-checkmark-color);
+    mask: var(--_sqs-checkmark-image) center / contain no-repeat;
     visibility: hidden;
   }
 
   .sqs-fb-option[aria-selected="true"] {
     font-weight: 600;
-    background-color: var(--_sqs-selected);
+    color: var(--_sqs-option-text-selected);
+    background-color: var(--_sqs-option-bg-selected);
   }
 
   .sqs-fb-option[aria-selected="true"]::before {
@@ -63,13 +70,13 @@
   }
 
   .sqs-fb-option:hover:not([aria-disabled], [aria-selected="true"]) {
-    background-color: var(--_sqs-hover);
+    background-color: var(--_sqs-option-bg-hover);
   }
 
   /* muted text on the strong tone would drop below 4.5:1 */
   .sqs-fb-option[aria-selected="true"]:hover {
-    color: var(--_sqs-text);
-    background-color: var(--_sqs-selected-strong);
+    color: var(--_sqs-option-text-selected);
+    background-color: var(--_sqs-option-bg-selected-hover);
   }
 
   .sqs-fb-option[aria-selected="true"]:hover .sqs-hint {
@@ -77,12 +84,12 @@
   }
 
   .sqs-fb-option[aria-disabled] {
-    color: var(--_sqs-muted);
+    color: var(--_sqs-text-disabled);
     cursor: not-allowed;
   }
 
   .sqs-fb-option[data-empty] {
-    color: var(--_sqs-muted);
+    color: var(--_sqs-placeholder);
   }
 
   .sqs-fb-group {
@@ -95,7 +102,7 @@
   /* the native rule measures this margin in the smaller font of the group label */
   .sqs-fb-list > [role="group"] + [role="group"] {
     margin-block-start: calc(.25em * .8125);
-    border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border) 40%, transparent);
+    border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border-color) 40%, transparent);
   }
 
   .sqs-fb-option .sqs-icon {

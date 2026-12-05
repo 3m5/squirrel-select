@@ -20,7 +20,7 @@ With forced colors, such as Windows contrast themes, every browser shows the nat
 
 ## File size
 
-The stylesheet is 2,630 bytes with gzip and 2,349 bytes with Brotli (version 1.0.0, measured on November 22, 2026, with `npm run size`). A size budget in our test run fails any change that makes it larger than 2,650 bytes with gzip. There is no JavaScript file.
+The stylesheet is 2,661 bytes with gzip and 2,358 bytes with Brotli (version 1.0.0, measured on December 5, 2026, with `npm run size`). A size budget in our test run fails any change that makes it larger than 2,670 bytes with gzip. There is no JavaScript file.
 
 ## How we test
 

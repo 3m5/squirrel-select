@@ -31,8 +31,11 @@
         white-space: nowrap;
       }
 
-      .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):open {
+      .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):open:not(:user-invalid, [aria-invalid="true"]) {
         border-color: var(--_sqs-accent);
+      }
+
+      .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):open {
         background-image: var(--sqs-arrow-image-open, var(--_sqs-chevron));
       }
 

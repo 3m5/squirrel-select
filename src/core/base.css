@@ -57,7 +57,8 @@
       color: var(--_sqs-muted);
     }
 
-    .sqs:hover:not(:disabled) {
+    /* state order: invalid beats open beats hover; disabled beats all, so it comes last */
+    .sqs:hover {
       border-color: var(--_sqs-border-hover);
     }
 
@@ -81,6 +82,7 @@
       color: var(--_sqs-muted);
       background-color: color-mix(in oklab, var(--_sqs-text) 6%, var(--_sqs-bg));
       border-color: color-mix(in oklab, var(--_sqs-border) 55%, var(--_sqs-bg));
+      box-shadow: none;
     }
 
     /* list boxes keep the native behaviour in every engine: no base-select, no arrow, no placeholder rules */

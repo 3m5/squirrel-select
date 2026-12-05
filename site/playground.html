@@ -46,6 +46,21 @@
         </select>
       </div>
       <div class="field">
+        <label for="p-listbox">List box: shows the list and option variables</label>
+        <select class="sqs" id="p-listbox" size="5">
+          <optgroup label="Tree squirrels"><option>Red squirrel</option><option selected>Grey squirrel</option><option disabled>Caucasian squirrel</option></optgroup>
+          <optgroup label="Dormice"><option>Hazel dormouse</option><option>Edible dormouse</option></optgroup>
+        </select>
+      </div>
+      <div class="field needs-js">
+        <span class="label">Try a state</span>
+        <div class="row">
+          <button class="button" type="button" id="open-list" aria-describedby="open-list-hint">Open the list of “With groups”</button>
+          <button class="button" type="button" id="focus-field">Focus “Species”</button>
+        </div>
+        <p class="hint" id="open-list-hint">The open list closes when you use a control. Hover a field to see its hover border.</p>
+      </div>
+      <div class="field">
         <label for="p-disabled">Disabled</label>
         <select class="sqs" id="p-disabled" disabled><option>Cannot be changed</option></select>
       </div>
@@ -79,6 +94,22 @@
         <div class="row"><label for="n-font-size">Font size</label><output for="n-font-size"></output><input type="range" id="n-font-size" data-size="fontSize"></div>
         <div class="row"><label for="n-pad-block">Padding top and bottom</label><output for="n-pad-block"></output><input type="range" id="n-pad-block" data-size="padBlock"></div>
         <div class="row"><label for="n-pad-inline">Padding at the sides</label><output for="n-pad-inline"></output><input type="range" id="n-pad-inline" data-size="padInline"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">Open list and options</legend>
+        <div class="row"><label for="c-hover">Option under the mouse</label><input type="color" id="c-hover" data-color="hover"><code>--sqs-option-bg-hover</code></div>
+        <div class="row"><label for="c-selected">Checked option</label><input type="color" id="c-selected" data-color="selected"><code>--sqs-option-bg-selected</code></div>
+        <div class="row"><label for="n-list-radius">List corners</label><output for="n-list-radius"></output><input type="range" id="n-list-radius" data-size="listRadius"></div>
+        <div class="row"><label for="n-list-padding">Space inside the list</label><output for="n-list-padding"></output><input type="range" id="n-list-padding" data-size="listPadding"></div>
+        <div class="row"><label for="n-list-offset">Gap to the field</label><output for="n-list-offset"></output><input type="range" id="n-list-offset" data-size="listOffset"></div>
+        <div class="row"><label for="n-option-pad">Option padding top and bottom</label><output for="n-option-pad"></output><input type="range" id="n-option-pad" data-size="optionPad"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">States</legend>
+        <div class="row"><label for="c-border-hover">Border under the mouse</label><input type="color" id="c-border-hover" data-color="borderHover"><code>--sqs-border-color-hover</code></div>
+        <div class="row"><label for="c-bg-disabled">Disabled field</label><input type="color" id="c-bg-disabled" data-color="bgDisabled"><code>--sqs-bg-disabled</code></div>
+        <div class="row"><label for="c-text-disabled">Disabled text</label><input type="color" id="c-text-disabled" data-color="textDisabled"><code>--sqs-text-disabled</code></div>
+        <div class="row"><label for="n-focus-offset">Focus ring distance</label><output for="n-focus-offset"></output><input type="range" id="n-focus-offset" data-size="focusOffset"></div>
       </fieldset>
       <div><button class="button" type="button" id="reset">Reset everything</button></div>
     </form>

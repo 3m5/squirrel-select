@@ -211,6 +211,12 @@ if (form) {
     border: { token: '--sqs-border-color', light: '#7d8691', dark: '#77818c' },
     muted: { token: '--sqs-muted', light: '#596370', dark: '#a3adb8' },
     invalid: { token: '--sqs-invalid', light: '#b3261e', dark: '#ff9b91' },
+    // the defaults below are mixes in the stylesheet; these hex values only start the color pickers
+    hover: { token: '--sqs-option-bg-hover', light: '#ededed', dark: '#343a41' },
+    selected: { token: '--sqs-option-bg-selected', light: '#e1e7f7', dark: '#343e4f' },
+    borderHover: { token: '--sqs-border-color-hover', light: '#515860', dark: '#a8afb7' },
+    bgDisabled: { token: '--sqs-bg-disabled', light: '#f1f1f2', dark: '#272b30' },
+    textDisabled: { token: '--sqs-text-disabled', light: '#596370', dark: '#a3adb8' },
   }
   const SIZES = {
     radius: { token: '--sqs-radius', def: 6, unit: 'px', min: 0, max: 24, step: 1 },
@@ -218,6 +224,11 @@ if (form) {
     fontSize: { token: '--sqs-font-size', def: 1, unit: 'rem', min: 0.75, max: 1.5, step: 0.0625 },
     padBlock: { token: '--sqs-padding-block', def: 0.5, unit: 'em', min: 0.25, max: 1, step: 0.125 },
     padInline: { token: '--sqs-padding-inline', def: 0.75, unit: 'em', min: 0.25, max: 1.5, step: 0.125 },
+    listRadius: { token: '--sqs-list-radius', def: 6, unit: 'px', min: 0, max: 16, step: 1 },
+    listPadding: { token: '--sqs-list-padding', def: 0.25, unit: 'em', min: 0, max: 0.75, step: 0.125 },
+    listOffset: { token: '--sqs-list-offset', def: 0.25, unit: 'em', min: 0, max: 1, step: 0.125 },
+    optionPad: { token: '--sqs-option-padding-block', def: 0.375, unit: 'em', min: 0.125, max: 0.875, step: 0.125 },
+    focusOffset: { token: '--sqs-focus-offset', def: 2, unit: 'px', min: 0, max: 6, step: 1 },
   }
   const both = hex => ({ light: hex, dark: hex })
   const PRESETS = {
@@ -274,6 +285,9 @@ if (form) {
       ['Placeholder on field', color('muted'), color('bg'), 4.5],
       ['Border on field', color('border'), color('bg'), 3],
       ['Accent on list', color('accent'), color('surface'), 3],
+      ['Text on the option under the mouse', color('text'), color('hover'), 4.5],
+      ['Text on the checked option', color('text'), color('selected'), 4.5],
+      ['Disabled text on disabled field', color('textDisabled'), color('bgDisabled'), 3],
     ].map(([name, a, b, min]) => ({ name, min, r: ratio(a, b), ok: ratio(a, b) >= min }))
     $('#contrast-mode').textContent = mode
     $('#contrast').innerHTML = checks.map(({ name, min, r, ok }) =>
@@ -312,6 +326,8 @@ if (form) {
     render()
   })
   $('#preview-dir').addEventListener('change', e => { preview.dir = e.target.value })
+  $('#open-list').addEventListener('click', () => $('#p-groups').showPicker?.())
+  $('#focus-field').addEventListener('click', () => $('#p-default').focus({ focusVisible: true }))
   render()
 }
 

@@ -222,6 +222,8 @@ test('playground: every variable has a field and the CSS output lists only the c
   const main = page.getByRole('main')
   const field = (name: string) => main.locator(`input[data-var="${name}"]`)
   expect(await main.locator('input[data-var]').evaluateAll(els => els.map(el => el.getAttribute('data-var')).sort())).toEqual([...names].sort())
+  expect(await main.locator('input[data-pick="--sqs-accent"]').inputValue(), 'an unset picker shows the real default').toBe('#2754c5')
+  expect(await main.locator('input[data-pick]').evaluateAll(els => els.filter(el => (el as HTMLInputElement).value === '#000000').length), 'no picker shows plain black').toBe(0)
   const blocks = main.locator('pre code')
   const before = await blocks.allTextContents()
   const tokens = (text: string) => [...new Set([...text.matchAll(/(--sqs-[a-z-]+)\s*:/g)].map(m => m[1]))].sort()

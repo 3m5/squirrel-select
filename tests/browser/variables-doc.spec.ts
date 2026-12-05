@@ -133,3 +133,9 @@ test.describe('recipes', () => {
     expect(await page.locator('#s').evaluate(el => getComputedStyle(el).backgroundImage)).toContain('conic-gradient')
   })
 })
+
+test('the anatomy pictures name every variable and only variables that exist', () => {
+  const html = readFileSync('site/docs/_anatomy.html', 'utf8')
+  const drawn = [...new Set([...html.matchAll(/<code>(--sqs-[a-z-]+)<\/code>/g)].map(m => m[1]))].sort()
+  expect(drawn).toEqual([...names].sort())
+})

@@ -23,15 +23,16 @@ body { margin: 0; background: #f4f5f7; font: 16px system-ui, sans-serif; }
 </div>`
 
 
-const COLORS = 48
+const COLORS = 128
+const FLAT = 48
 
-/** Median cut: the palette that fits the pixels best, so flat interface pictures stay small. @param {Map<number, number>} counts */
-function palette(counts) {
+/** Median cut: the palette that fits the pixels best. @param {Map<number, number>} counts @param {number} size */
+function palette(counts, size) {
   /** @type {{ colors: number[], }[]} */
   let boxes = [{ colors: [...counts.keys()] }]
   const channel = (/** @type {number} */ c, /** @type {number} */ i) => (c >> (16 - 8 * i)) & 255
   const span = (/** @type {number[]} */ colors, /** @type {number} */ i) => Math.max(...colors.map(c => channel(c, i))) - Math.min(...colors.map(c => channel(c, i)))
-  while (boxes.length < COLORS) {
+  while (boxes.length < size) {
     const candidates = boxes.filter(box => box.colors.length > 1)
     if (!candidates.length) break
     const box = candidates.reduce((a, b) => Math.max(...[0, 1, 2].map(i => span(a.colors, i))) >= Math.max(...[0, 1, 2].map(i => span(b.colors, i))) ? a : b)
@@ -87,27 +88,45 @@ async function writeIndexed(page, shot, file) {
     const key = (rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2]
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
-  const colors = palette(counts)
-  /** @type {Map<number, number>} */
-  const nearest = new Map()
-  const indexOf = (/** @type {number} */ key) => {
-    let best = nearest.get(key)
-    if (best !== undefined) return best
+  // flat areas keep their exact colors; the soft rest (shadows, antialiasing) gets its own palette and is dithered, so shadows show no steps
+  const flat = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, FLAT).map(([key]) => key)
+  const flatKeys = new Set(flat)
+  const rest = new Map([...counts].filter(([key]) => !flatKeys.has(key)))
+  const colors = flat.map(key => [key >> 16, (key >> 8) & 255, key & 255]).concat(rest.size ? palette(rest, COLORS - FLAT) : [])
+  const nearest = (/** @type {number} */ r, /** @type {number} */ g, /** @type {number} */ b) => {
+    let best = 0
     let distance = Infinity
-    best = 0
     for (const [index, color] of colors.entries()) {
-      const d = (color[0] - (key >> 16)) ** 2 + (color[1] - ((key >> 8) & 255)) ** 2 + (color[2] - (key & 255)) ** 2
+      const d = (color[0] - r) ** 2 + (color[1] - g) ** 2 + (color[2] - b) ** 2
       if (d < distance) { distance = d; best = index }
     }
-    nearest.set(key, best)
     return best
   }
+  const flatIndex = new Map(flat.map((key, index) => [key, index]))
   const rows = Buffer.alloc((raw.width + 1) * raw.height)
+  // Floyd-Steinberg error diffusion, rows kept as float triples
+  let current = new Float32Array((raw.width + 2) * 3)
+  let below = new Float32Array((raw.width + 2) * 3)
   for (let y = 0; y < raw.height; y++) {
+    below.fill(0)
     for (let x = 0; x < raw.width; x++) {
       const i = (y * raw.width + x) * 3
-      rows[y * (raw.width + 1) + 1 + x] = indexOf((rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2])
+      const key = (rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2]
+      const exact = flatIndex.get(key)
+      if (exact !== undefined) { rows[y * (raw.width + 1) + 1 + x] = exact; continue }
+      const at = (x + 1) * 3
+      const want = [0, 1, 2].map(c => Math.min(255, Math.max(0, rgb[i + c] + current[at + c])))
+      const index = nearest(want[0], want[1], want[2])
+      rows[y * (raw.width + 1) + 1 + x] = index
+      for (const c of [0, 1, 2]) {
+        const error = want[c] - colors[index][c]
+        current[at + 3 + c] += error * 7 / 16
+        below[at - 3 + c] += error * 3 / 16
+        below[at + c] += error * 5 / 16
+        below[at + 3 + c] += error / 16
+      }
     }
+    ;[current, below] = [below, current]
   }
   const header = Buffer.alloc(13)
   header.writeUInt32BE(raw.width, 0)

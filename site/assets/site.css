@@ -2495,5 +2495,3 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 .vstage summary { cursor: pointer; padding-block: var(--space-0); }
 .vstage[open] summary { margin-block-end: 0.875rem; }
 #changed { grid-column: auto; text-align: end; }
-
-.vrow input[type="color"]:not(.used) { opacity: 0.35; }

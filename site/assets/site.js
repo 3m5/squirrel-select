@@ -255,6 +255,19 @@ if (form) {
     lastOk = checks.map(c => c.ok)
   }
 
+  // an unset picker shows the real default: the select reads it from its own private twin of the variable
+  const hex = css => '#' + rgba(css).slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('')
+  const probe = $('#p-default')
+  const syncPickers = () => {
+    const keep = probe.style.color
+    for (const picker of $$('[data-pick]', form)) {
+      if ($(`[data-var="${picker.dataset.pick}"]`, form).value.trim()) continue
+      probe.style.color = `var(--_sqs-${picker.dataset.pick.slice(6)})`
+      picker.value = hex(getComputedStyle(probe).color)
+    }
+    probe.style.color = keep
+  }
+
   const render = () => {
     const lines = []
     for (const input of inputs) {
@@ -270,6 +283,7 @@ if (form) {
       ? `/* Any container works instead of :root. */\n:root {\n${lines.join('\n')}\n}`
       : '/* No CSS variables changed yet. */'
     $('#changed').textContent = lines.length ? `${lines.length} changed` : 'none changed'
+    syncPickers()
     contrast()
   }
 
@@ -278,7 +292,6 @@ if (form) {
   for (const picker of $$('[data-pick]', form)) {
     picker.addEventListener('input', () => {
       $(`[data-var="${picker.dataset.pick}"]`, form).value = picker.value
-      picker.classList.add('used')
       render()
     })
   }
@@ -286,8 +299,7 @@ if (form) {
     for (const input of inputs) input.value = values[input.dataset.var] ?? ''
     for (const picker of $$('[data-pick]', form)) {
       const value = values[picker.dataset.pick]
-      picker.classList.toggle('used', /^#[0-9a-f]{6}$/i.test(value ?? ''))
-      if (picker.classList.contains('used')) picker.value = value
+      if (/^#[0-9a-f]{6}$/i.test(value ?? '')) picker.value = value
     }
     render()
   }

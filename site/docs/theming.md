@@ -72,15 +72,15 @@ While the list is open, the border takes `--sqs-accent`. To keep the normal bord
 
 ```css
 @supports (appearance: base-select) {
-  .sqs:open { border-color: var(--sqs-border, light-dark(#7d8691, #77818c)); }
+  .sqs:open { border-color: var(--sqs-border-color, light-dark(#7d8691, #77818c)); }
 }
 ```
 
 ## Arrow
 
-The arrow is drawn with CSS gradients, so it follows `--sqs-arrow` and dark mode. In forced colors the native arrow takes over, always at the end.
+The arrow is drawn with CSS gradients, so it follows `--sqs-arrow-color` and dark mode. In forced colors the native arrow takes over, always at the end.
 
-**Size.** `--sqs-arrow-size` sets the width; the height is half of it. Between `.5em` and `1em` works best. `--sqs-arrow-inset` sets the distance from the edge, by default the same as `--sqs-padding-inline`.
+**Size.** `--sqs-arrow-width` sets the width; the height is half of it. Between `.5em` and `1em` works best. `--sqs-arrow-inset` sets the distance from the edge, by default the same as `--sqs-padding-inline`.
 
 **Space at the end.** The field keeps room for the arrow, so long text is cut off before it and never runs under it. The padding at the end is the sum of three values:
 
@@ -95,7 +95,7 @@ With the defaults that is `.75em + .625em + .5em`, 30px at a font size of 16px. 
 ```css
 .sqs {
   --sqs-arrow-inset: 17px;
-  --sqs-arrow-size: 10px;
+  --sqs-arrow-width: 10px;
   --sqs-gap: 13px; /* 17px + 10px + 13px = 40px */
 }
 ```
@@ -122,18 +122,18 @@ Right to left and `sqs-arrow-start` keep working, because they only change the h
 .sqs { --sqs-arrow-image: url("arrow.svg"); }
 ```
 
-- The image fills a box as wide as `--sqs-arrow-size` and half as high, or as high as `--sqs-arrow-height`. An SVG with a `viewBox` fits itself in. For icons from an icon set, crop the `viewBox` to the arrow.
-- An image file keeps its own colors. It does not follow `--sqs-arrow` or dark mode, so check its contrast against the field in both: at least 3:1.
+- The image fills a box as wide as `--sqs-arrow-width` and half as high, or as high as `--sqs-arrow-height`. An SVG with a `viewBox` fits itself in. For icons from an icon set, crop the `viewBox` to the arrow.
+- An image file keeps its own colors. It does not follow `--sqs-arrow-color` or dark mode, so check its contrast against the field in both: at least 3:1.
 - `none` hides the arrow. An invalid value, such as a color, shows no arrow either.
 
-To follow `--sqs-arrow` and dark mode, draw the arrow with gradients instead and take the color from `var(--sqs-arrow, light-dark(#596370, #a3adb8))`. The value is resolved where you set `--sqs-arrow-image`, so set it on the select or on the same element as `--sqs-arrow`.
+To follow `--sqs-arrow-color` and dark mode, draw the arrow with gradients instead and take the color from `var(--sqs-arrow-color, light-dark(#596370, #a3adb8))`. The value is resolved where you set `--sqs-arrow-image`, so set it on the select or on the same element as `--sqs-arrow-color`.
 
 A filled triangle:
 
 ```css
 .sqs {
-  --sqs-arrow-size: .5em;
-  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow, light-dark(#596370, #a3adb8)) 90deg, #0000 0);
+  --sqs-arrow-width: .5em;
+  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 90deg, #0000 0);
 }
 ```
 
@@ -141,12 +141,12 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 
 ```css
 .sqs {
-  --sqs-arrow-size: .5em;
+  --sqs-arrow-width: .5em;
   --sqs-arrow-image:
-    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
+    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
+    linear-gradient(45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
+    linear-gradient(-45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
   background-position:
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em),
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em);
@@ -163,8 +163,8 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 ```css
 .sqs {
   --sqs-arrow-image-open:
-    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
+    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
 }
 ```
 
@@ -172,7 +172,7 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 
 ```css
 .sqs {
-  --sqs-arrow-size: 9px;
+  --sqs-arrow-width: 9px;
   --sqs-arrow-height: 25px;
   --sqs-arrow-image: url("arrow-tall.svg");
 }
@@ -211,7 +211,7 @@ An error shows in a second way besides the color: the stylesheet adds an inner l
 }
 ```
 
-The checked option keeps its background: `--sqs-selected`, plus the bar in list boxes, and its own gray in Safari list boxes. That is then the only cue, so keep it clearly visible.
+The checked option keeps its background: `--sqs-option-bg-selected`, plus the bar in list boxes, and its own gray in Safari list boxes. That is then the only cue, so keep it clearly visible.
 
 **Different text in field and list.**
 

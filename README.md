@@ -95,7 +95,7 @@ All styles live in the cascade layer `squirrel`, so your own CSS outside a layer
 | `--sqs-accent` | `#2754c5` / `#8fb1ff` | focus ring, checkmark, selection in list boxes |
 | `--sqs-radius` | `.375rem` | corners |
 | `--sqs-font-size` | `1rem` | text size and overall size |
-| `--sqs-border` | `#7d8691` / `#77818c` | border |
+| `--sqs-border-color` | `#7d8691` / `#77818c` | border |
 | `--sqs-bg` | `#fff` / `#1b1f24` | field background |
 | `--sqs-text` | `#1c2024` / `#e4e7eb` | text |
 

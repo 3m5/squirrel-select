@@ -148,16 +148,16 @@ const THEMES = {
   night: {
     hint: 'Example theme in the 3m5 style: navy, cyan, almost square corners. CSS variables only.',
     tokens: {
-      '--sqs-bg': '#1b1650', '--sqs-surface': '#231d6e', '--sqs-text': '#fff', '--sqs-muted': '#b8b4ec',
-      '--sqs-border': '#7c7ff5', '--sqs-accent': '#1fd3ff', '--sqs-invalid': '#ff9b91', '--sqs-radius': '2px',
+      '--sqs-bg': '#1b1650', '--sqs-list-bg': '#231d6e', '--sqs-text': '#fff', '--sqs-muted': '#b8b4ec',
+      '--sqs-border-color': '#7c7ff5', '--sqs-accent': '#1fd3ff', '--sqs-invalid': '#ff9b91', '--sqs-radius': '2px',
       '--sqs-focus-ring': '2px solid light-dark(#2340ff, #1fd3ff)',
     },
   },
   studio: {
     hint: 'Example theme: warm paper, orange, pill shape. CSS variables only.',
     tokens: {
-      '--sqs-bg': '#fffaf2', '--sqs-surface': '#fffaf2', '--sqs-text': '#2a2118', '--sqs-muted': '#6b5d4d',
-      '--sqs-border': '#8a7a66', '--sqs-accent': '#c2410c', '--sqs-invalid': '#b3261e', '--sqs-radius': '999px',
+      '--sqs-bg': '#fffaf2', '--sqs-list-bg': '#fffaf2', '--sqs-text': '#2a2118', '--sqs-muted': '#6b5d4d',
+      '--sqs-border-color': '#8a7a66', '--sqs-accent': '#c2410c', '--sqs-invalid': '#b3261e', '--sqs-radius': '999px',
       '--sqs-focus-ring': '2px solid light-dark(#c2410c, #ffb37a)',
     },
   },
@@ -207,8 +207,8 @@ if (form) {
     accent: { token: '--sqs-accent', light: '#2754c5', dark: '#8fb1ff' },
     text: { token: '--sqs-text', light: '#1c2024', dark: '#e4e7eb' },
     bg: { token: '--sqs-bg', light: '#ffffff', dark: '#1b1f24' },
-    surface: { token: '--sqs-surface', light: '#ffffff', dark: '#252b32' },
-    border: { token: '--sqs-border', light: '#7d8691', dark: '#77818c' },
+    surface: { token: '--sqs-list-bg', light: '#ffffff', dark: '#252b32' },
+    border: { token: '--sqs-border-color', light: '#7d8691', dark: '#77818c' },
     muted: { token: '--sqs-muted', light: '#596370', dark: '#a3adb8' },
     invalid: { token: '--sqs-invalid', light: '#b3261e', dark: '#ff9b91' },
   }

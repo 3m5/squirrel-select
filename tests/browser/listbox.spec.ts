@@ -254,7 +254,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         text: chosen.color, chosen: chosen.backgroundColor, bar: chosen.backgroundImage.match(/(rgb|oklab|color)\([^)]*\)/)![0],
         other: other.color, surface: list.backgroundColor, group: getComputedStyle(select.querySelector('optgroup')!).color,
         border: list.borderTopColor, page: getComputedStyle(document.body).backgroundColor,
-        hover: toColor(select, 'var(--_sqs-hover)'), strong: toColor(select, 'var(--_sqs-selected-strong)'),
+        hover: toColor(select, 'var(--_sqs-option-bg-hover)'), strong: toColor(select, 'var(--_sqs-option-bg-selected-hover)'),
       }
       select.remove()
       return colors
@@ -411,7 +411,7 @@ for (const [name, css, width] of [
     const size = await page.locator(lists.size).evaluate(el => {
       const probe = el.parentElement!.appendChild(document.createElement('div'))
       probe.className = 'sqs'
-      probe.style.cssText = 'all: initial; display: block; block-size: var(--_sqs-list-max)'
+      probe.style.cssText = 'all: initial; display: block; block-size: var(--_sqs-list-max-height)'
       const max = probe.getBoundingClientRect().height
       probe.remove()
       return { visible: (el as HTMLElement).clientHeight, row: (el as HTMLSelectElement).options[0].getBoundingClientRect().height, max, outer: el.getBoundingClientRect().height }

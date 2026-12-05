@@ -95,8 +95,8 @@ const metrics = (page: Page, id: string) => page.locator(`#${id}`).evaluate(el =
   }
 })
 
-test('arrow size: the arrow and the space at its end grow with --sqs-arrow-size', async ({ page }) => {
-  await open(page, field('t-default') + field('t-large', '--sqs-arrow-size: 1em') + field('t-small', '--sqs-arrow-size: .5em'))
+test('arrow size: the arrow and the space at its end grow with --sqs-arrow-width', async ({ page }) => {
+  await open(page, field('t-default') + field('t-large', '--sqs-arrow-width: 1em') + field('t-small', '--sqs-arrow-width: .5em'))
   const sizes: Record<string, number> = { 't-default': 0.625, 't-large': 1, 't-small': 0.5 }
   const measured: Record<string, Awaited<ReturnType<typeof metrics>>> = {}
   for (const [id, em] of Object.entries(sizes)) {
@@ -131,8 +131,8 @@ const tokenColor = (page: Page, id: string, color: string) => page.locator(`#${i
 // a filled triangle pointing down, drawn in the arrow colour
 const triangle = '--sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--_sqs-arrow) 90deg, #0000 0)'
 
-test('own arrow image: a gradient follows --sqs-arrow, none hides the arrow, initial falls back', async ({ page }) => {
-  await open(page, field('t-default') + field('t-triangle', triangle) + field('t-green', `${triangle}; --sqs-arrow: rgb(0 128 0)`)
+test('own arrow image: a gradient follows --sqs-arrow-color, none hides the arrow, initial falls back', async ({ page }) => {
+  await open(page, field('t-default') + field('t-triangle', triangle) + field('t-green', `${triangle}; --sqs-arrow-color: rgb(0 128 0)`)
     + field('t-none', '--sqs-arrow-image: none') + field('t-initial', '--sqs-arrow-image: initial'))
   const shots: Record<string, Shot> = {}
   for (const id of ['t-default', 't-triangle', 't-green', 't-none', 't-initial']) shots[id] = await shoot(page, id)
@@ -283,8 +283,8 @@ test('list radius follows --sqs-list-radius in list boxes and the open list, not
   }
 })
 
-test('arrow height: --sqs-arrow-height sets the box height, the width and the space stay with --sqs-arrow-size', async ({ page }) => {
-  await open(page, field('t-size', '--sqs-arrow-size: 10px') + field('t-tall', '--sqs-arrow-size: 10px; --sqs-arrow-height: 25px'))
+test('arrow height: --sqs-arrow-height sets the box height, the width and the space stay with --sqs-arrow-width', async ({ page }) => {
+  await open(page, field('t-size', '--sqs-arrow-width: 10px') + field('t-tall', '--sqs-arrow-width: 10px; --sqs-arrow-height: 25px'))
   const [size, tall] = await Promise.all(['t-size', 't-tall'].map(id => metrics(page, id)))
   expect(size.arrow).toEqual({ width: 10, height: 5 })
   expect(tall.arrow).toEqual({ width: 10, height: 25 })
@@ -311,8 +311,8 @@ test('arrow inset: --sqs-arrow-inset moves the arrow from the edge, at the end, 
   expect(Math.abs((await fromRight('t-rtl-start-inset', rtlStart)) - 4)).toBeLessThanOrEqual(1)
 })
 
-test('border hover: --sqs-border-hover sets the border color on hover', async ({ page }) => {
-  await open(page, field('t-hover', '--sqs-border-hover: rgb(0 128 0)'))
+test('border hover: --sqs-border-color-hover sets the border color on hover', async ({ page }) => {
+  await open(page, field('t-hover', '--sqs-border-color-hover: rgb(0 128 0)'))
   const select = page.locator('#t-hover')
   const border = () => select.evaluate(el => getComputedStyle(el).borderTopColor)
   expect(await border()).not.toBe('rgb(0, 128, 0)')

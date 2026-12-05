@@ -1,3 +1,5 @@
 {
-  "dist/squirrel-select.css": { "budget": 2960, "max": 4096 }
+  "dist/squirrel-select.css": { "budget": 2960, "max": 4096 },
+  "dist/fallback.js": { "budget": 410, "max": 512 },
+  "dist/fallback-skin.js": { "budget": 2760, "max": 4096 }
 }

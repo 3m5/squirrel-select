@@ -116,7 +116,7 @@ test('claims on the site match their sources', () => {
   const budget = JSON.parse(readFileSync('size-budget.json', 'utf8'))['dist/squirrel-select.css'].budget
   if (/under 3 kB/i.test(index)) expect(budget, 'size budget behind "under 3 kB"').toBeLessThanOrEqual(3000)
   expect(Object.keys(pkg.dependencies ?? {}).concat(Object.keys(pkg.peerDependencies ?? {})), 'no dependencies').toEqual([])
-  expect(Object.keys(pkg.exports).filter(k => !/\.css$|package\.json$/.test(k)), 'only CSS is exported').toEqual([])
+  expect(Object.keys(pkg.exports).sort(), 'exports').toEqual(['./fallback', './package.json', './squirrel-select.css'])
   const config = readFileSync('playwright.config.ts', 'utf8')
   for (const engine of ['chromium', 'firefox', 'webkit']) expect(config, `${engine} is tested`).toContain(`name: '${engine}'`)
   const ci = readFileSync('.github/workflows/ci.yml', 'utf8')

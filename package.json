@@ -19,19 +19,25 @@
   "type": "module",
   "exports": {
     "./squirrel-select.css": "./dist/squirrel-select.css",
+    "./fallback": {
+      "types": "./dist/fallback.d.ts",
+      "default": "./dist/fallback.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./dist/fallback.js",
+    "./dist/fallback-skin.js"
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "site": "npm run build && node scripts/site.mjs",
-    "lint": "eslint scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
+    "lint": "eslint src scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "pack:check": "node scripts/pack-check.mjs",

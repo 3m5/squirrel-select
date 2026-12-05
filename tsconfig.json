@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["scripts", "tests", "playwright.config.ts"]
+  "include": ["src", "scripts", "tests", "playwright.config.ts"]
 }

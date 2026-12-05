@@ -13,7 +13,7 @@ const base = pkg.homepage
 const repo = 'https://github.com/3m5/squirrel-select'
 // served for every unknown URL at any depth, so its links cannot be relative
 const notFound = '404.html'
-const notListed = new Set([notFound, 'examples/hero.html'])
+const notListed = new Set([notFound, 'examples/hero.html', 'examples/fallback.html'])
 
 /** @param {string} text */
 const slug = text => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

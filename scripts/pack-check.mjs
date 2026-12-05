@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const expectedFiles = ['LICENSE', 'README.md', 'dist/squirrel-select.css', 'dist/squirrel-select.css.map', 'package.json']
-const mustResolve = ['@3m5-de/squirrel-select/squirrel-select.css', '@3m5-de/squirrel-select/package.json']
-const mustFail = ['@3m5-de/squirrel-select', '@3m5-de/squirrel-select/dist/squirrel-select.css']
+const expectedFiles = ['LICENSE', 'README.md', 'dist/fallback-skin.js', 'dist/fallback-skin.js.map', 'dist/fallback.d.ts', 'dist/fallback.js', 'dist/fallback.js.map', 'dist/squirrel-select.css', 'dist/squirrel-select.css.map', 'package.json']
+const mustResolve = ['@3m5-de/squirrel-select/squirrel-select.css', '@3m5-de/squirrel-select/fallback', '@3m5-de/squirrel-select/package.json']
+const mustFail = ['@3m5-de/squirrel-select', '@3m5-de/squirrel-select/dist/squirrel-select.css', '@3m5-de/squirrel-select/dist/fallback-skin.js']
 
 const tmp = mkdtempSync(join(tmpdir(), 'sqs-pack-'))
 try {

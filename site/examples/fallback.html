@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallback list – SquirrelSelect</title>
+<meta name="description" content="Test page for the optional script that shows the styled list on a mouse click in browsers without base-select.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../dist/squirrel-select.css">
+<script type="module" src="../dist/fallback.js"></script>
+<style>
+  @font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("../assets/fonts/atkinson-hyperlegible-next-latin-wght.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: block;
+  }
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    font: 16px/1.5 "Atkinson Hyperlegible Next", sans-serif;
+    color: light-dark(#1c2024, #e4e7eb);
+    background: light-dark(#f4f5f7, #121418);
+  }
+  main { display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); max-inline-size: 64rem; margin-inline: auto; }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: 1.5rem; }
+  label, .label { display: block; margin-block-end: .25rem; font-weight: 700; }
+  .sqs { inline-size: 100%; }
+  button { padding: .375rem .75rem; font: inherit; color: inherit; background: light-dark(#fff, #252b32); border: 1px solid light-dark(#7d8691, #77818c); border-radius: .375rem; }
+  .clip { overflow: hidden; block-size: 6rem; padding: .5rem; border: 1px dashed light-dark(#7d8691, #77818c); }
+  .end { grid-column: 1 / -1; margin-block-start: 40vh; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fallback list</h1>
+
+  <div>
+    <label for="f-fruit">Fruit</label>
+    <select class="sqs" id="f-fruit" name="fruit">
+      <option>Apple</option>
+      <option selected>Banana</option>
+      <option>Cherry</option>
+      <option>Date</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-country">Country</label>
+    <select class="sqs" id="f-country" name="country">
+      <option value="">Choose a country</option>
+      <optgroup label="Europe">
+        <option value="de">Germany</option>
+        <option value="at" disabled>Austria</option>
+        <option value="ch">Switzerland</option>
+      </optgroup>
+      <optgroup label="Elsewhere" disabled>
+        <option value="ca">Canada</option>
+      </optgroup>
+      <option value="other">Other</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-rich">Currency</label>
+    <select class="sqs" id="f-rich">
+      <option value="de" selected><img class="sqs-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3CclipPath id='r'%3E%3Crect width='12' height='12' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect y='0' width='12' height='4' fill='%23000000'/%3E%3Crect y='4' width='12' height='4' fill='%23dd0000'/%3E%3Crect y='8' width='12' height='4' fill='%23ffce00'/%3E%3C/g%3E%3C/svg%3E" alt=""> <span>Germany</span> <span class="sqs-hint">EUR</span></option>
+      <option value="at"><img class="sqs-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3CclipPath id='r'%3E%3Crect width='12' height='12' rx='2'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect y='0' width='12' height='4' fill='%23c8102e'/%3E%3Crect y='4' width='12' height='4' fill='%23ffffff'/%3E%3Crect y='8' width='12' height='4' fill='%23c8102e'/%3E%3C/g%3E%3C/svg%3E" alt=""> <span>Austria</span> <span class="sqs-hint">EUR</span></option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-themed">Set on the select</label>
+    <select class="sqs" id="f-themed" style="--sqs-accent: light-dark(#a3165a, #ff8cc6); --sqs-surface: light-dark(#fff5fa, #2a1620); --sqs-font-size: .875rem">
+      <option>Small</option>
+      <option selected>Pink</option>
+    </select>
+  </div>
+
+  <div>
+    <span class="label">Named by aria-label</span>
+    <select class="sqs" aria-label="Size">
+      <option>S</option>
+      <option>M</option>
+      <option>L</option>
+    </select>
+  </div>
+
+  <div dir="rtl" lang="ar">
+    <label for="f-rtl">الفاكهة</label>
+    <select class="sqs" id="f-rtl">
+      <option>تفاح</option>
+      <option>موز</option>
+    </select>
+  </div>
+
+  <div class="clip">
+    <label for="f-clip">Inside overflow: hidden</label>
+    <select class="sqs" id="f-clip">
+      <option>One</option>
+      <option>Two</option>
+      <option>Three</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-disabled">Disabled</label>
+    <select class="sqs" id="f-disabled" disabled>
+      <option>Unavailable</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-plain">Without the class</label>
+    <select id="f-plain">
+      <option>Native</option>
+      <option>List</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-multiple">Several</label>
+    <select class="sqs" id="f-multiple" multiple size="3">
+      <option>Red</option>
+      <option>Green</option>
+      <option>Blue</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="f-search">Left to the search module</label>
+    <select class="sqs" id="f-search" data-sqs-search>
+      <option>Alpha</option>
+      <option>Beta</option>
+    </select>
+  </div>
+
+  <div>
+    <button type="button" commandfor="f-dialog" command="show-modal">Open dialog</button>
+    <dialog id="f-dialog" aria-labelledby="f-dialog-title">
+      <p id="f-dialog-title">Dialog</p>
+      <label for="f-in-dialog">In a dialog</label>
+      <select class="sqs" id="f-in-dialog">
+        <option>Inside</option>
+        <option>Modal</option>
+      </select>
+    </dialog>
+  </div>
+
+  <div class="end">
+    <label for="f-long">Many options, near the end of the page</label>
+    <select class="sqs" id="f-long">
+      <option>Option 01</option>
+      <option>Option 02</option>
+      <option>Option 03</option>
+      <option>Option 04</option>
+      <option>Option 05</option>
+      <option>Option 06</option>
+      <option>Option 07</option>
+      <option>Option 08</option>
+      <option>Option 09</option>
+      <option>Option 10</option>
+      <option>Option 11</option>
+      <option>Option 12</option>
+      <option>Option 13</option>
+      <option>Option 14</option>
+      <option>Option 15</option>
+      <option>Option 16</option>
+      <option>Option 17</option>
+      <option>Option 18</option>
+      <option>Option 19</option>
+      <option>Option 20</option>
+      <option>Option 21</option>
+      <option>Option 22</option>
+      <option>Option 23</option>
+      <option>Option 24</option>
+      <option>Option 25</option>
+      <option>Option 26</option>
+      <option>Option 27</option>
+      <option>Option 28</option>
+      <option>Option 29</option>
+      <option>Option 30</option>
+      <option>Option 31</option>
+      <option>Option 32</option>
+      <option>Option 33</option>
+      <option>Option 34</option>
+      <option>Option 35</option>
+      <option>Option 36</option>
+      <option>Option 37</option>
+      <option>Option 38</option>
+      <option>Option 39</option>
+      <option>Option 40</option>
+    </select>
+  </div>
+</main>
+</body>
+</html>

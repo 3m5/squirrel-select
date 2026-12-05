@@ -41,8 +41,8 @@
       /* two gradients instead of an image, so the arrow follows --sqs-arrow and dark mode in every rendering path;
          both fill a box twice as wide as high, each line runs from a top corner to the middle of the bottom edge */
       --_sqs-chevron: var(--sqs-arrow-image,
-        linear-gradient(45deg, #0000 calc(100% / 3 - .8px), var(--_sqs-arrow) 0 calc(100% / 3 + .8px), #0000 0),
-        linear-gradient(-45deg, #0000 calc(100% / 3 - .8px), var(--_sqs-arrow) 0 calc(100% / 3 + .8px), #0000 0));
+        linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px), var(--_sqs-arrow) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+        linear-gradient(-45deg, #0000 calc(100% / 3 - 1.05px), var(--_sqs-arrow) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)));
       --_sqs-duration: 120ms;
     }
 

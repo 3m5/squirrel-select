@@ -154,7 +154,9 @@ test('own arrow image: a gradient follows --sqs-arrow, none hides the arrow, ini
   expect(diff(ink(await shoot(page, 't-triangle')).strongest, dark)).toBeLessThanOrEqual(4)
 
   expect(ink(shots['t-none']).box).toBeNull()
-  expect(shots['t-initial'].grid).toEqual(shots['t-default'].grid)
+  // the soft edge rasterizes within a shade of itself at another subpixel position
+  const worst = shots['t-initial'].grid.flatMap((row, y) => row.map((p, x) => diff(p, shots['t-default'].grid[y][x])))
+  expect(Math.max(...worst)).toBeLessThanOrEqual(2)
 })
 
 test('arrow at the start: left in LTR, right in RTL, the text moves in', async ({ page }) => {

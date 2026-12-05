@@ -38,6 +38,7 @@
     "build": "node scripts/build.mjs",
     "site": "npm run build && node scripts/site.mjs",
     "lint": "eslint src scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
+    "docs:shots": "npm run build && node scripts/variable-shots.mjs",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "pack:check": "node scripts/pack-check.mjs",

@@ -314,3 +314,16 @@ if (form) {
   $('#preview-dir').addEventListener('change', e => { preview.dir = e.target.value })
   render()
 }
+
+// Variables page: show the variables of one part
+for (const bar of $$('.vfilter')) {
+  bar.addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    for (const other of $$('button', bar)) {
+      other.setAttribute('aria-pressed', String(other === button))
+      other.classList.toggle('primary', other === button)
+    }
+    for (const card of $$('.vcard')) card.hidden = button.dataset.part !== 'all' && card.dataset.part !== button.dataset.part
+  })
+}

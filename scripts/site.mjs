@@ -96,6 +96,61 @@ function withImageSizes(html) {
   })
 }
 
+const variablesFile = 'site/docs/variables.json'
+const variableShots = 'site/assets/variables'
+const parts = { field: 'Field', list: 'Open list', states: 'States', colors: 'Colors' }
+
+/**
+ * @typedef {{ state: string, value: string, also?: Record<string, string> }} Demo
+ * @typedef {{ name: string, part: string, default: string, use: string, text: string, full: string, field: string, demo: Demo | null }} Variable
+ */
+
+/** Cards, table and recipes of the variables page, all from one data file. @param {string} file @param {string[]} errors */
+function variableBlocks(file, errors) {
+  /** @type {{ variables: Variable[], recipes: { want: string, css: string, note?: string }[] }} */
+  const data = JSON.parse(readFileSync(variablesFile, 'utf8'))
+  /** @param {string} md */
+  const inline = md => marked.parseInline(md, { async: false })
+  /** @param {Variable} item @param {string} kind @param {string} caption */
+  const figure = (item, kind, caption) => {
+    const name = `${item.name.slice(2)}-${kind}.png`
+    const path = join(variableShots, name)
+    if (!existsSync(path)) {
+      errors.push(`${file}: missing picture ${path}, run npm run docs:shots`)
+      return ''
+    }
+    const { width, height } = pngSize(path)
+    const alt = kind === 'default' ? `${item.name} at its default` : `${item.name} set to ${item.demo?.value}`
+    // pictures are taken at twice the pixel density
+    return `<figure><img src="../assets/variables/${name}" alt="${attr(alt)}" width="${width / 2}" height="${height / 2}" loading="lazy" decoding="async"><figcaption>${caption}</figcaption></figure>`
+  }
+  const cards = data.variables.map(item => {
+    const id = `v-${item.name.slice(2)}`
+    const pair = item.demo
+      ? `<div class="vpair">${figure(item, 'default', 'Default')}${figure(item, 'set', `<code>${item.demo.value.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`)}</div>`
+      : '<p class="vnote">No picture: this variable has no effect yet.</p>'
+    return `<article class="vcard" id="${item.name.slice(2)}" data-part="${item.part}">
+<h3><code id="${id}">${item.name}</code><button class="button" type="button" data-copy="${id}">Copy</button></h3>
+<p>${inline(item.text.charAt(0).toUpperCase() + item.text.slice(1))}.</p>
+${pair}
+<p class="vmeta"><span>Default: ${inline(item.default)}</span> <span>Fully styled: ${inline(item.full)}</span> <span>Field styled: ${inline(item.field)}</span></p>
+</article>`
+  })
+  const filter = `<div class="vfilter needs-js" role="group" aria-label="Show variables for"><button type="button" class="button primary" data-part="all" aria-pressed="true">All</button>${Object.entries(parts).map(([key, label]) => `<button type="button" class="button" data-part="${key}" aria-pressed="false">${label}</button>`).join('')}</div>`
+  const tables = Object.entries(parts).map(([key, label]) => {
+    const rows = data.variables.filter(item => item.part === key).map(item =>
+      `<tr><td><code>${item.name}</code></td><td>${inline(item.default)}</td><td>${inline(item.use)}</td><td>${inline(item.full)}</td><td>${inline(item.field)}</td></tr>`)
+    return `<h3>${label}</h3>\n<div class="table-scroll" role="region" tabindex="0" aria-label="${label}">\n<table>\n<thead><tr><th>Variable</th><th>Default</th><th>Used for</th><th>Fully styled</th><th>Field styled</th></tr></thead>\n<tbody>\n${rows.join('\n')}\n</tbody>\n</table>\n</div>`
+  })
+  const recipes = data.recipes.map(item =>
+    `<tr><td>${inline(item.want)}${item.note ? `<br><small>${inline(item.note)}</small>` : ''}</td><td><pre><code>${item.css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre></td></tr>`)
+  return {
+    cards: `${filter}\n<div class="vcards">\n${cards.join('\n')}\n</div>`,
+    table: tables.join('\n'),
+    recipes: `<div class="table-scroll" role="region" tabindex="0" aria-label="I want to">\n<table class="recipes">\n<thead><tr><th>I want</th><th>Set</th></tr></thead>\n<tbody>\n${recipes.join('\n')}\n</tbody>\n</table>\n</div>`,
+  }
+}
+
 /** @param {string[]} args */
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim()
 
@@ -138,6 +193,10 @@ function fromMarkdown(src, file, errors, page, order) {
     return /** @type {Tokens.HTML} */ ({ type: 'html', block: true, pre: false, raw: html, text: html })
   })
   let body = withImageSizes(marked.parser(blocks))
+  if (file === variablesFile.replace('.json', '.md')) {
+    const blocks = variableBlocks(file, errors)
+    body = body.replace(/<!-- variables:(cards|table|recipes) -->/g, (_, key) => blocks[/** @type {'cards' | 'table' | 'recipes'} */ (key)])
+  }
   const hasToc = sections.length >= 3
   if (hasToc) body = body.replace('</p>\n', `</p>\n${toc(sections, 'en')}`)
 

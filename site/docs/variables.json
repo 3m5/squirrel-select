@@ -1,0 +1,423 @@
+{
+ "variables": [
+  {
+   "name": "--sqs-text",
+   "part": "colors",
+   "default": "`#1c2024` / `#e4e7eb`",
+   "use": "text in field and list",
+   "text": "text in field and list",
+   "full": "yes",
+   "field": "yes, also in the Firefox list",
+   "demo": {
+    "state": "open",
+    "value": "#0b6b3a"
+   }
+  },
+  {
+   "name": "--sqs-muted",
+   "part": "colors",
+   "default": "`#596370` / `#a3adb8`",
+   "use": "placeholder, group labels, hints, disabled",
+   "text": "placeholder, group labels, hints, disabled",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "open",
+    "value": "#c2410c"
+   }
+  },
+  {
+   "name": "--sqs-bg",
+   "part": "colors",
+   "default": "`#fff` / `#1b1f24`",
+   "use": "field background",
+   "text": "field background",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "#fff0c2"
+   }
+  },
+  {
+   "name": "--sqs-surface",
+   "part": "colors",
+   "default": "`#fff` / `#252b32`",
+   "use": "list background",
+   "text": "list background",
+   "full": "yes",
+   "field": "only the Firefox list",
+   "demo": {
+    "state": "open",
+    "value": "#fff0c2"
+   }
+  },
+  {
+   "name": "--sqs-border",
+   "part": "colors",
+   "default": "`#7d8691` / `#77818c`",
+   "use": "border of field and list",
+   "text": "border of field and list",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "open",
+    "value": "#c2410c"
+   }
+  },
+  {
+   "name": "--sqs-border-hover",
+   "part": "colors",
+   "default": "45% text mixed into border",
+   "use": "border of the field on hover",
+   "text": "border of the field on hover",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "hover-field",
+    "value": "#c2410c"
+   }
+  },
+  {
+   "name": "--sqs-accent",
+   "part": "colors",
+   "default": "`#2754c5` / `#8fb1ff`",
+   "use": "focus ring, checkmark, border while open",
+   "text": "focus ring, checkmark, border while open",
+   "full": "yes",
+   "field": "focus ring only",
+   "demo": {
+    "state": "open",
+    "value": "#b0185a"
+   }
+  },
+  {
+   "name": "--sqs-invalid",
+   "part": "colors",
+   "default": "`#b3261e` / `#ff9b91`",
+   "use": "error border",
+   "text": "error border",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "invalid",
+    "value": "#7a1fa2"
+   }
+  },
+  {
+   "name": "--sqs-arrow",
+   "part": "colors",
+   "default": "same as `--sqs-muted`",
+   "use": "arrow color",
+   "text": "arrow color",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "#c2410c"
+   }
+  },
+  {
+   "name": "--sqs-hover",
+   "part": "colors",
+   "default": "8% text mixed into surface",
+   "use": "hovered and focused option",
+   "text": "hovered and focused option",
+   "full": "yes",
+   "field": "no",
+   "demo": {
+    "state": "open",
+    "value": "#ffd9a8"
+   }
+  },
+  {
+   "name": "--sqs-selected",
+   "part": "colors",
+   "default": "14% accent mixed into surface",
+   "use": "checked option",
+   "text": "checked option",
+   "full": "yes",
+   "field": "no",
+   "demo": {
+    "state": "open",
+    "value": "#bfe8cf"
+   }
+  },
+  {
+   "name": "--sqs-mark",
+   "part": "colors",
+   "default": "28% accent, transparent",
+   "use": "highlighted matches in the planned search module; no effect yet",
+   "text": "highlighted matches in the planned search module; no effect yet",
+   "full": "no",
+   "field": "no",
+   "demo": null
+  },
+  {
+   "name": "--sqs-font-size",
+   "part": "field",
+   "default": "`1rem`",
+   "use": "text size, and with it the overall size; all spacing is in `em`",
+   "text": "text size, and with it the overall size; all spacing is in `em`",
+   "full": "yes",
+   "field": "yes, at least `16px` on touch",
+   "demo": {
+    "state": "closed",
+    "value": "1.375rem"
+   }
+  },
+  {
+   "name": "--sqs-radius",
+   "part": "field",
+   "default": "`.375rem`",
+   "use": "field corners",
+   "text": "field corners",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "999px"
+   }
+  },
+  {
+   "name": "--sqs-list-radius",
+   "part": "list",
+   "default": "`--sqs-radius`, capped at `.75em`",
+   "use": "corners of the open list and of list boxes; the option corners follow",
+   "text": "corners of the open list and of list boxes; the option corners follow",
+   "full": "yes",
+   "field": "list boxes",
+   "demo": {
+    "state": "open",
+    "value": "0px"
+   }
+  },
+  {
+   "name": "--sqs-border-width",
+   "part": "field",
+   "default": "`1px`",
+   "use": "border width",
+   "text": "border width",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "3px"
+   }
+  },
+  {
+   "name": "--sqs-height",
+   "part": "field",
+   "default": "`2.5em`",
+   "use": "minimum field height; never below `24px`, and `44px` on touch",
+   "text": "minimum field height; never below `24px`, and `44px` on touch",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "4em"
+   }
+  },
+  {
+   "name": "--sqs-padding-block",
+   "part": "field",
+   "default": "`.5em`",
+   "use": "padding top and bottom; one value, or two for top and bottom",
+   "text": "padding top and bottom; one value, or two for top and bottom",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "1em"
+   }
+  },
+  {
+   "name": "--sqs-padding-inline",
+   "part": "field",
+   "default": "`.75em`",
+   "use": "padding at the start, and the default for `--sqs-arrow-inset`; one value only. The padding at the end is calculated, see [Arrow](theming.html#arrow)",
+   "text": "padding at the start, and the default for `--sqs-arrow-inset`; one value only. The padding at the end is calculated, see [Arrow](theming.html#arrow)",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "1.5em"
+   }
+  },
+  {
+   "name": "--sqs-gap",
+   "part": "field",
+   "default": "`.5em`",
+   "use": "space between text and arrow, checkmark or icon and text",
+   "text": "space between text and arrow, checkmark or icon and text",
+   "full": "yes",
+   "field": "text and arrow",
+   "demo": {
+    "state": "open",
+    "value": "1.25em"
+   }
+  },
+  {
+   "name": "--sqs-option-padding-block",
+   "part": "list",
+   "default": "`.375em`",
+   "use": "padding top and bottom of each option; rows stay at least `44px` high on touch",
+   "text": "padding top and bottom of each option; rows stay at least `44px` high on touch",
+   "full": "yes",
+   "field": "list boxes, not in Safari",
+   "demo": {
+    "state": "open",
+    "value": ".875em"
+   }
+  },
+  {
+   "name": "--sqs-arrow-size",
+   "part": "field",
+   "default": "`.625em`",
+   "use": "arrow width; the height is half, rounded to whole pixels",
+   "text": "arrow width; the height is half, rounded to whole pixels",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "1em"
+   }
+  },
+  {
+   "name": "--sqs-arrow-height",
+   "part": "field",
+   "default": "half of `--sqs-arrow-size`",
+   "use": "arrow height, for images that are not twice as wide as high",
+   "text": "arrow height, for images that are not twice as wide as high",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "1em",
+    "also": {
+     "--sqs-arrow-image": "conic-gradient(from -45deg at 50% 100%, #c2410c 90deg, #0000 0)"
+    }
+   }
+  },
+  {
+   "name": "--sqs-arrow-inset",
+   "part": "field",
+   "default": "`--sqs-padding-inline`",
+   "use": "distance between arrow and edge",
+   "text": "distance between arrow and edge",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "2em"
+   }
+  },
+  {
+   "name": "--sqs-arrow-image",
+   "part": "field",
+   "default": "the chevron",
+   "use": "your own arrow, `none` hides it, see [Arrow](theming.html#arrow)",
+   "text": "your own arrow, `none` hides it, see [Arrow](theming.html#arrow)",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "closed",
+    "value": "conic-gradient(from -45deg at 50% 100%, #c2410c 90deg, #0000 0)",
+    "also": {
+     "--sqs-arrow-size": ".5em"
+    }
+   }
+  },
+  {
+   "name": "--sqs-arrow-image-open",
+   "part": "field",
+   "default": "`--sqs-arrow-image`",
+   "use": "arrow while the list is open",
+   "text": "arrow while the list is open",
+   "full": "yes",
+   "field": "no",
+   "demo": {
+    "state": "open",
+    "value": "conic-gradient(from -45deg at 50% 100%, #c2410c 90deg, #0000 0)",
+    "also": {
+     "--sqs-arrow-size": ".5em"
+    }
+   }
+  },
+  {
+   "name": "--sqs-focus-ring",
+   "part": "states",
+   "default": "`2px solid` accent",
+   "use": "focus outline (shorthand)",
+   "text": "focus outline (shorthand)",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "focus",
+    "value": "4px solid #b0185a"
+   }
+  },
+  {
+   "name": "--sqs-focus-offset",
+   "part": "states",
+   "default": "`2px`",
+   "use": "focus outline offset",
+   "text": "focus outline offset",
+   "full": "yes",
+   "field": "yes",
+   "demo": {
+    "state": "focus",
+    "value": "6px"
+   }
+  },
+  {
+   "name": "--sqs-shadow",
+   "part": "list",
+   "default": "soft shadow, stronger in dark",
+   "use": "list shadow",
+   "text": "list shadow",
+   "full": "yes",
+   "field": "no",
+   "demo": {
+    "state": "open",
+    "value": "0 1rem 2rem #0007"
+   }
+  },
+  {
+   "name": "--sqs-list-max-height",
+   "part": "list",
+   "default": "`20em`",
+   "use": "maximum list height, also capped to the viewport",
+   "text": "maximum list height, also capped to the viewport",
+   "full": "yes",
+   "field": "no",
+   "demo": {
+    "state": "open",
+    "value": "7em"
+   }
+  }
+ ],
+ "recipes": [
+  {
+   "want": "rounder or squarer corners",
+   "css": "--sqs-radius: 999px;",
+   "note": "the list stays at most `.75em`"
+  },
+  {
+   "want": "a denser form",
+   "css": "--sqs-font-size: .875rem;\n--sqs-height: 2em;"
+  },
+  {
+   "want": "my brand color for focus and checkmark",
+   "css": "--sqs-accent: light-dark(#b0185a, #ff8cc6);"
+  },
+  {
+   "want": "squarer corners on the open list only",
+   "css": "--sqs-list-radius: 0px;"
+  },
+  {
+   "want": "a thicker border",
+   "css": "--sqs-border-width: 2px;"
+  }
+ ]
+}

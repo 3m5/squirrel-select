@@ -2,7 +2,7 @@
 const key = Symbol.for('squirrel-select/fallback')
 const doc = typeof document === 'undefined' ? undefined : document as Document & { [key]?: true }
 
-if (doc && !doc[key] && !CSS.supports('appearance', 'base-select') &&
+if (doc && !doc[key] && typeof CSS !== 'undefined' && !CSS.supports('appearance', 'base-select') &&
     CSS.supports('position-anchor: --a') && 'showPopover' in HTMLElement.prototype) {
   doc[key] = true
   const fine = matchMedia('(hover: hover) and (pointer: fine)')

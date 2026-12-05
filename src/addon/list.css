@@ -5,8 +5,13 @@
     background-image: var(--sqs-arrow-image-open, var(--_sqs-chevron));
   }
 
+  /* the container sits next to the select in the page; it must not take a grid cell or a flex gap */
+  .sqs-fb {
+    display: contents;
+  }
+
   .sqs-fb-list {
-    position-try-fallbacks: flip-block;
+    position-try-fallbacks: flip-block, --sqs-fb-fit;
     inset: auto;
     inset-block-start: anchor(bottom);
     inset-inline-start: anchor(inside);
@@ -107,4 +112,9 @@
     font-weight: normal;
     color: var(--_sqs-muted);
   }
+}
+
+/* room neither below nor above: keep the whole list in the window, over the field, as the native list does */
+@position-try --sqs-fb-fit {
+  inset-block: auto 0;
 }

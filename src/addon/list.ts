@@ -11,9 +11,13 @@ export function adoptListStyles () {
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
 }
 
-function labelledBy (select: HTMLSelectElement, id: string) {
-  return [...select.labels].map((label, k) => (label.id ||= `${id}-label${k}`)).join(' ') ||
-    select.getAttribute('aria-labelledby')
+// same order as the accessible name of the select: aria-labelledby, aria-label, labels, title
+function name (select: HTMLSelectElement, list: HTMLElement, id: string) {
+  const by = select.getAttribute('aria-labelledby')
+  const label = select.getAttribute('aria-label')
+  const labels = [...select.labels].map((l, k) => (l.id ||= `${id}-label${k}`)).join(' ')
+  if (by || (!label && labels)) list.setAttribute('aria-labelledby', by || labels)
+  else if (label || select.title) list.setAttribute('aria-label', label || select.title)
 }
 
 // a listbox that mirrors the select; nothing in it takes focus, the select keeps focus and keyboard
@@ -24,10 +28,7 @@ export function buildList (select: HTMLSelectElement) {
   list.id = `${id}-fb-list`
   list.popover = 'manual'
   list.setAttribute('role', 'listbox')
-  const names = labelledBy(select, id)
-  const label = select.getAttribute('aria-label')
-  if (names) list.setAttribute('aria-labelledby', names)
-  else if (label) list.setAttribute('aria-label', label)
+  name(select, list, id)
 
   let group: HTMLOptGroupElement | null = null
   let parent: HTMLElement = list
@@ -56,22 +57,33 @@ export function buildList (select: HTMLSelectElement) {
     item.setAttribute('aria-selected', String(option.selected))
     if (option.disabled || g?.disabled) item.setAttribute('aria-disabled', 'true')
     if (option.value === '') item.dataset.empty = ''
-    // Firefox keeps icons and hints of an option in the DOM, so they can be copied
-    item.append(...[...option.childNodes].map(n => n.cloneNode(true)))
+    for (const a of ['dir', 'lang']) if (option.hasAttribute(a)) item.setAttribute(a, option.getAttribute(a)!)
+    // Firefox keeps icons and hints of an option in the DOM, so they can be copied; a label attribute wins, as in native lists
+    if (option.hasAttribute('label')) item.textContent = option.label
+    else item.append(...[...option.childNodes].map(n => n.cloneNode(true)))
+    for (const el of item.querySelectorAll('[id]')) el.removeAttribute('id')
     parent.append(item)
   }
   return list
 }
 
-// the anchor name goes through the CSSOM, which a style-src CSP allows, unlike style attributes
+// the anchor name goes through the CSSOM, which a style-src CSP allows, unlike style attributes;
+// anchor-name is a list, so a name the page gave the select stays; returns a function that undoes it
 export function showList (select: HTMLSelectElement, list: HTMLElement) {
-  const name = select.style.getPropertyValue('anchor-name') || `--sqs-fb-${++count}`
-  select.style.setProperty('anchor-name', name)
-  list.style.setProperty('position-anchor', name)
+  const own = `--sqs-fb-${++count}`
+  const before = select.style.getPropertyValue('anchor-name')
+  const names = getComputedStyle(select).getPropertyValue('anchor-name')
+  select.style.setProperty('anchor-name', names === 'none' ? own : `${names}, ${own}`)
+  list.style.setProperty('position-anchor', own)
   list.showPopover()
   // scroll only the list; scrollIntoView could move the page
   const chosen = list.querySelector<HTMLElement>('[aria-selected="true"]')
   if (chosen) list.scrollTop = chosen.offsetTop - (list.clientHeight - chosen.offsetHeight) / 2
+  return () => {
+    if (before) select.style.setProperty('anchor-name', before)
+    else select.style.removeProperty('anchor-name')
+    if (!select.getAttribute('style')) select.removeAttribute('style')
+  }
 }
 
 export function commit (select: HTMLSelectElement, index: number) {

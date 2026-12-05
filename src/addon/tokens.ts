@@ -1,6 +1,7 @@
 // the list is a sibling of the select, so variables set on the select itself would never reach it;
 // copy every computed --_sqs-* value instead, so the core's names stay the only contract
-const inherited = ['color-scheme', 'direction', 'font-family', 'font-size', 'font-weight']
+const inherited = ['color-scheme', 'direction', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch',
+  'font-variant', 'font-feature-settings', 'font-variation-settings', 'letter-spacing', 'word-spacing', 'text-transform']
 
 export function copyTokens (select: HTMLSelectElement, box: HTMLElement) {
   const style = getComputedStyle(select)

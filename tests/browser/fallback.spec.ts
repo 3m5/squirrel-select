@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { type Page } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { test, expect, project } from './fixtures.ts'
@@ -12,6 +13,19 @@ async function visit(page: Page) {
   await page.evaluate(() => document.fonts.ready)
 }
 
+// a page of its own for one case, with the stylesheet and the loader
+async function serve(page: Page, body: string, css = '') {
+  await page.route('**/served.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html lang="en"><title>Case</title><link rel="stylesheet" href="../dist/squirrel-select.css">
+      <script type="module" src="../dist/fallback.js"></script><style>${css}</style><body>${body}`,
+  }))
+  await page.goto('examples/served.html')
+}
+
+const options = (...names: string[]) => names.map(n => `<option>${n}</option>`).join('')
+const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!
+
 // the skin loads after the page, so wait until it reacts to a click
 async function openSkin(page: Page, id: string) {
   await expect(async () => {
@@ -21,9 +35,12 @@ async function openSkin(page: Page, id: string) {
   }).toPass()
 }
 
-test('the loader runs without a DOM', async () => {
+test('the loader runs without a DOM and in a test DOM without CSS', async () => {
   test.skip(project() !== 'chromium', 'runs in Node')
   await import(pathToFileURL('dist/fallback.js').href)
+  // jsdom has a document but no CSS object
+  const url = pathToFileURL('dist/fallback.js').href
+  execFileSync(process.execPath, ['--input-type=module', '-e', `globalThis.document = {}; await import(${JSON.stringify(url)})`])
 })
 
 // the skin copies these values by listing the computed style; Safari 26 uses the same engine as WebKit here
@@ -32,6 +49,36 @@ test('computed styles list the private values of the core', async ({ page }) => 
   await visit(page)
   const listed = await page.locator('#f-fruit').evaluate(el => [...getComputedStyle(el)].filter(n => n.startsWith('--_sqs-')).length)
   expect(listed).toBeGreaterThan(20)
+})
+
+// Chromium draws the list from picker.css, Firefox from the skin; one expectation for both keeps them in step.
+// WebKit spaces option groups its own way, so it is not part of this.
+// [x from field start, y from field bottom, width, height] of every option
+const layout = {
+  '#f-country': [[5, 9, 304.5, 32], [5, 60.5, 304.5, 32], [5, 92.5, 304.5, 32], [5, 124.5, 304.5, 32], [5, 180.5, 304.5, 32], [5, 212.5, 304.5, 32]],
+  '#f-rich': [[5, 9, 304.5, 32], [5, 41, 304.5, 32]],
+  '#f-themed': [[4.5, 8, 305.5, 28], [4.5, 36, 305.5, 28]],
+}
+
+test('the skin lays out the list like the built-in one', async ({ page }) => {
+  test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
+  await visit(page)
+  const found: Record<string, number[][]> = {}
+  for (const id of Object.keys(layout)) {
+    await expect(async () => {
+      await page.mouse.click(1, 1)
+      await page.locator(id).click()
+      if (skinned()) await expect(list(page)).toBeVisible({ timeout: 500 })
+      else await expect.poll(() => page.locator(id).evaluate(el => el.matches(':open')), { timeout: 500 }).toBe(true)
+    }).toPass()
+    await page.mouse.move(0, 0)
+    const items = skinned() ? list(page).locator('.sqs-fb-option') : page.locator(`${id} option`)
+    found[id] = await page.locator(id).evaluate((field, rects) => {
+      const f = field.getBoundingClientRect()
+      return rects.map(r => [r.x - f.x, r.y - f.bottom, r.width, r.height].map(n => Math.round(n * 2) / 2))
+    }, await items.evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON())))
+  }
+  expect(found).toEqual(layout)
 })
 
 test.describe('browsers with base-select', () => {
@@ -99,6 +146,11 @@ test.describe('fallback in Firefox', () => {
     await page.mouse.click(1, 1)
     // assistive technology sends a mousedown without a pointerdown before it
     await page.locator('#f-fruit').dispatchEvent('mousedown', { button: 0 })
+    await expect(list(page)).toHaveCount(0)
+    // a finger or pen sends a pointerdown of its own type first
+    await page.locator('#f-fruit').dispatchEvent('pointerdown', { pointerType: 'touch', button: 0 })
+    await page.locator('#f-fruit').dispatchEvent('mousedown', { button: 0 })
+    await expect(list(page)).toHaveCount(0)
     await page.locator('#f-fruit').click({ button: 'right' })
     await expect(list(page)).toHaveCount(0)
   })
@@ -115,7 +167,13 @@ test.describe('fallback in Firefox', () => {
   })
 
   test('keys close it and go to the select', async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLSelectElement.prototype.showPicker = function () { (window as any).pickers = ((window as any).pickers ?? 0) + 1 }
+    })
     await visit(page)
+    await openSkin(page, '#f-fruit')
+    for (const key of ['Shift', 'Control', 'Alt']) await page.keyboard.press(key)
+    await expect(list(page), 'a modifier alone keeps it open').toBeVisible()
     await openSkin(page, '#f-fruit')
     await page.keyboard.press('Escape')
     await expect(list(page)).toHaveCount(0)
@@ -128,6 +186,19 @@ test.describe('fallback in Firefox', () => {
     await page.keyboard.press('ArrowDown')
     await expect(list(page)).toHaveCount(0)
     await expect(page.locator('#f-fruit')).toHaveValue('Cherry')
+    expect(await page.evaluate(() => (window as any).pickers)).toBe(1)
+  })
+
+  test('without showPicker on the select, keys go on to the browser', async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (HTMLSelectElement.prototype as any).showPicker
+      addEventListener('keydown', e => { (window as any).prevented = e.defaultPrevented })
+    })
+    await visit(page)
+    await openSkin(page, '#f-fruit')
+    await page.keyboard.press('ArrowDown')
+    await expect(list(page)).toHaveCount(0)
+    expect(await page.evaluate(() => (window as any).prevented)).toBe(false)
   })
 
   test('closes on a click outside, a second click and focus loss', async ({ page }) => {
@@ -139,8 +210,106 @@ test.describe('fallback in Firefox', () => {
     await page.locator('#f-fruit').click()
     await expect(list(page)).toHaveCount(0)
     await openSkin(page, '#f-fruit')
-    await page.keyboard.press('Tab')
+    await page.locator('#f-fruit').evaluate(el => el.blur())
     await expect(list(page)).toHaveCount(0)
+  })
+
+  test('keeps the page layout as it is', async ({ page }) => {
+    await serve(page, `<form style="display: grid; grid-template-columns: 8em 1fr; gap: 8px">
+      <label for="a">First</label><select class="sqs" id="a">${options('Apple', 'Banana')}</select>
+      <label for="b" id="next">Second</label><select class="sqs" id="b">${options('Cherry')}</select></form>
+      <div style="display: flex; gap: 24px"><select class="sqs" id="c" aria-label="Third">${options('Date')}</select><button id="go">Go</button></div>`)
+    const before = [await box(page, '#next'), await box(page, '#go')]
+    await openSkin(page, '#a')
+    expect([await box(page, '#next'), await box(page, '#go')]).toEqual(before)
+    await openSkin(page, '#c')
+    expect(await box(page, '#go')).toEqual(before[1])
+  })
+
+  test('closes when the options change, the select leaves or the form resets', async ({ page }) => {
+    await serve(page, `<form><label for="s">Fruit</label> <select class="sqs" id="s">${options('Apple', 'Banana', 'Cherry')}</select></form>`)
+    await openSkin(page, '#s')
+    await page.locator('#s').evaluate(el => { el.innerHTML = '<option>Cherry</option><option>Apple</option><option>Banana</option>' })
+    await expect(list(page)).toHaveCount(0)
+    await expect(page.locator('#s')).toHaveValue('Cherry')
+    await openSkin(page, '#s')
+    await page.locator('#s').evaluate((el: HTMLSelectElement) => { el.options[2].text = 'Blueberry' })
+    await expect(list(page)).toHaveCount(0)
+    await openSkin(page, '#s')
+    await page.locator('form').evaluate((el: HTMLFormElement) => el.reset())
+    await expect(list(page)).toHaveCount(0)
+    await openSkin(page, '#s')
+    await page.locator('#s').evaluate(el => el.remove())
+    await expect(list(page)).toHaveCount(0)
+  })
+
+  test('a press on the field dragged onto an option picks it', async ({ page }) => {
+    await visit(page)
+    await openSkin(page, '#f-fruit')
+    await page.keyboard.press('Escape')
+    const field = await box(page, '#f-fruit')
+    await page.mouse.move(field.x + 20, field.y + field.height / 2)
+    await page.mouse.down()
+    const option = (await list(page).getByRole('option', { name: 'Date' }).boundingBox())!
+    await page.mouse.move(option.x + 20, option.y + option.height / 2, { steps: 4 })
+    await page.mouse.up()
+    await expect(page.locator('#f-fruit')).toHaveValue('Date')
+    await expect(list(page)).toHaveCount(0)
+  })
+
+  test('a name the page gives the select as an anchor stays', async ({ page }) => {
+    await serve(page, `<label for="s">Fruit</label> <select class="sqs" id="s">${options('Apple', 'Banana')}</select>`, '#s { anchor-name: --tip; }')
+    await openSkin(page, '#s')
+    expect(await page.locator('#s').evaluate(el => getComputedStyle(el).getPropertyValue('anchor-name'))).toMatch(/^--tip, --sqs-fb-/)
+    await page.keyboard.press('Escape')
+    expect(await page.locator('#s').evaluate(el => [getComputedStyle(el).getPropertyValue('anchor-name'), el.hasAttribute('style')])).toEqual(['--tip', false])
+  })
+
+  test('stays inside a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 480 })
+    await serve(page, `<select class="sqs" id="s" aria-label="Many" style="position: absolute; top: 200px; left: 20px">
+      ${options(...Array.from({ length: 40 }, (_, i) => `Option ${i + 1}`))}</select>`)
+    await openSkin(page, '#s')
+    // the list now covers the field, so the release of the opening click lands on it and must not pick
+    await expect(page.locator('#s')).toHaveValue('Option 1')
+    const { y, height } = await box(page, '.sqs-fb-list')
+    expect(y).toBeGreaterThanOrEqual(0)
+    expect(y + height).toBeLessThanOrEqual(480)
+  })
+
+  test('takes the text styles of the select', async ({ page }) => {
+    await serve(page, `<label for="s">Fruit</label> <select class="sqs" id="s">${options('Apple', 'Banana')}</select>`,
+      '.sqs { letter-spacing: .1em; text-transform: uppercase; font-style: italic; font-variant-caps: small-caps; }')
+    await openSkin(page, '#s')
+    const style = await list(page).getByRole('option', { name: 'Apple' }).evaluate(el => {
+      const s = getComputedStyle(el)
+      return [s.letterSpacing, s.textTransform, s.fontStyle, s.fontVariantCaps]
+    })
+    expect(style).toEqual(['1.6px', 'uppercase', 'italic', 'small-caps'])
+  })
+
+  test('names and options read like the native ones', async ({ page }) => {
+    await serve(page, `<label for="s">Visible label</label> <select class="sqs" id="s" aria-label="Override name">
+        <option label="Short">A much longer text</option><option><span id="dup">Marked</span></option><option lang="de" dir="rtl">Apfel</option></select>
+      <select class="sqs" id="t" title="Titled">${options('One')}</select>`)
+    await openSkin(page, '#s')
+    const listbox = page.getByRole('listbox', { name: 'Override name' })
+    await expect(listbox.getByRole('option', { name: 'Short' })).toHaveCount(1)
+    await expect(page.locator('[id="dup"]')).toHaveCount(1)
+    await expect(listbox.getByRole('option', { name: 'Apfel' })).toHaveAttribute('lang', 'de')
+    await expect(listbox.getByRole('option', { name: 'Apfel' })).toHaveAttribute('dir', 'rtl')
+    await openSkin(page, '#t')
+    await expect(page.getByRole('listbox', { name: 'Titled' })).toHaveCount(1)
+  })
+
+  // known limit: Firefox counts only real input as a user change, so the error state waits for the next submit
+  test('a choice in the list does not set user-invalid', async ({ page }) => {
+    await serve(page, `<form><label for="s">Fruit</label> <select class="sqs" id="s" required><option value="">Pick one</option>${options('Apple')}</select></form>`)
+    for (const name of ['Apple', 'Pick one']) {
+      await openSkin(page, '#s')
+      await list(page).getByRole('option', { name }).click()
+    }
+    expect(await page.locator('#s').evaluate(el => el.matches(':user-invalid'))).toBe(false)
   })
 
   test('the wheel scrolls the list, scrolling the page closes it', async ({ page }) => {

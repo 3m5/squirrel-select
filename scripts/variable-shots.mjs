@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { crc32, deflateSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 
 const out = 'site/assets/variables'
@@ -8,50 +9,161 @@ const { variables } = JSON.parse(readFileSync('site/docs/variables.json', 'utf8'
 const scene = `<!doctype html><meta charset="utf-8"><style>${css}
 html { color-scheme: light; }
 body { margin: 0; background: #f4f5f7; font: 16px system-ui, sans-serif; }
-#stage { box-sizing: border-box; inline-size: 300px; padding: 16px; }
+#stage { box-sizing: border-box; padding: 16px; }
+#stage select { inline-size: 190px; }
 </style>
-<div id="stage"><select class="sqs" id="s" aria-label="Species">
+<div id="stage">
+<select class="sqs" id="s" aria-label="Species">
 <optgroup label="Tree squirrels"><option>Red squirrel</option><option selected>Grey squirrel</option><option disabled>Caucasian squirrel</option></optgroup>
-<optgroup label="Dormice"><option>Hazel dormouse</option><option>Edible dormouse</option><option>Forest dormouse</option></optgroup>
-</select><select class="sqs" id="inv" aria-label="Required" aria-invalid="true" style="display: none"><option value="">Please choose …</option><option>Red squirrel</option></select></div>`
+<optgroup label="Dormice"><option>Hazel dormouse, also called the common dormouse</option><option>Edible dormouse</option></optgroup>
+</select>
+<select class="sqs" id="inv" aria-label="Required" aria-invalid="true"><option value="">Please choose …</option><option>Red squirrel</option></select>
+<select class="sqs" id="ph" aria-label="Optional"><option value="" selected>Please choose …</option><option>Red squirrel</option></select>
+<select class="sqs" id="dis" aria-label="Locked" disabled><option>Grey squirrel</option></select>
+</div>`
 
-/** @param {import('@playwright/test').Page} page @param {import('node:fs').PathLike} file @param {string | null} state @param {Record<string, string>} vars */
-async function shoot(page, file, state, vars) {
+
+const COLORS = 48
+
+/** Median cut: the palette that fits the pixels best, so flat interface pictures stay small. @param {Map<number, number>} counts */
+function palette(counts) {
+  /** @type {{ colors: number[], }[]} */
+  let boxes = [{ colors: [...counts.keys()] }]
+  const channel = (/** @type {number} */ c, /** @type {number} */ i) => (c >> (16 - 8 * i)) & 255
+  const span = (/** @type {number[]} */ colors, /** @type {number} */ i) => Math.max(...colors.map(c => channel(c, i))) - Math.min(...colors.map(c => channel(c, i)))
+  while (boxes.length < COLORS) {
+    const candidates = boxes.filter(box => box.colors.length > 1)
+    if (!candidates.length) break
+    const box = candidates.reduce((a, b) => Math.max(...[0, 1, 2].map(i => span(a.colors, i))) >= Math.max(...[0, 1, 2].map(i => span(b.colors, i))) ? a : b)
+    const axis = [0, 1, 2].reduce((a, b) => span(box.colors, a) >= span(box.colors, b) ? a : b)
+    const sorted = box.colors.toSorted((a, b) => channel(a, axis) - channel(b, axis))
+    let total = 0
+    for (const color of sorted) total += counts.get(color) ?? 0
+    let run = 0
+    let cut = 1
+    for (const [index, color] of sorted.entries()) {
+      run += counts.get(color) ?? 0
+      if (run >= total / 2) { cut = Math.min(Math.max(index + 1, 1), sorted.length - 1); break }
+    }
+    boxes = boxes.filter(other => other !== box).concat({ colors: sorted.slice(0, cut) }, { colors: sorted.slice(cut) })
+  }
+  return boxes.map(box => {
+    let weight = 0
+    const sum = [0, 0, 0]
+    for (const color of box.colors) {
+      const n = counts.get(color) ?? 0
+      weight += n
+      for (const i of [0, 1, 2]) sum[i] += channel(color, i) * n
+    }
+    return sum.map(value => Math.round(value / weight))
+  })
+}
+
+/** @param {Buffer} type @param {Buffer} data */
+function chunk(type, data) {
+  const head = Buffer.alloc(8)
+  head.writeUInt32BE(data.length)
+  type.copy(head, 4)
+  const tail = Buffer.alloc(4)
+  tail.writeUInt32BE(crc32(Buffer.concat([type, data])))
+  return Buffer.concat([head, data, tail])
+}
+
+/** Writes the screenshot as a palette PNG. @param {import('@playwright/test').Page} page @param {Buffer} shot @param {string} file */
+async function writeIndexed(page, shot, file) {
+  const raw = await page.evaluate(async base64 => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    const context = canvas.getContext('2d')
+    context?.drawImage(bitmap, 0, 0)
+    const { data } = context?.getImageData(0, 0, bitmap.width, bitmap.height) ?? { data: new Uint8ClampedArray() }
+    let binary = ''
+    for (let i = 0; i < data.length; i += 4) binary += String.fromCharCode(data[i], data[i + 1], data[i + 2])
+    return { width: bitmap.width, height: bitmap.height, base64: btoa(binary) }
+  }, shot.toString('base64'))
+  const rgb = Buffer.from(raw.base64, 'base64')
+  const counts = new Map()
+  for (let i = 0; i < rgb.length; i += 3) {
+    const key = (rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2]
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const colors = palette(counts)
+  /** @type {Map<number, number>} */
+  const nearest = new Map()
+  const indexOf = (/** @type {number} */ key) => {
+    let best = nearest.get(key)
+    if (best !== undefined) return best
+    let distance = Infinity
+    best = 0
+    for (const [index, color] of colors.entries()) {
+      const d = (color[0] - (key >> 16)) ** 2 + (color[1] - ((key >> 8) & 255)) ** 2 + (color[2] - (key & 255)) ** 2
+      if (d < distance) { distance = d; best = index }
+    }
+    nearest.set(key, best)
+    return best
+  }
+  const rows = Buffer.alloc((raw.width + 1) * raw.height)
+  for (let y = 0; y < raw.height; y++) {
+    for (let x = 0; x < raw.width; x++) {
+      const i = (y * raw.width + x) * 3
+      rows[y * (raw.width + 1) + 1 + x] = indexOf((rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2])
+    }
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(raw.width, 0)
+  header.writeUInt32BE(raw.height, 4)
+  header.set([8, 3, 0, 0, 0], 8)
+  writeFileSync(file, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk(Buffer.from('IHDR'), header),
+    chunk(Buffer.from('PLTE'), Buffer.from(colors.flat())),
+    chunk(Buffer.from('IDAT'), deflateSync(rows, { level: 9 })),
+    chunk(Buffer.from('IEND'), Buffer.alloc(0)),
+  ]))
+}
+
+/** @type {Record<string, string>} */
+const target = { invalid: 'inv', placeholder: 'ph', disabled: 'dis' }
+
+/** @param {import('@playwright/test').Page} page @param {string} file @param {{ state: string, crop?: number }} demo @param {Record<string, string>} vars */
+async function shoot(page, file, demo, vars) {
   await page.setContent(scene)
-  await page.evaluate(vars => {
+  const id = target[demo.state] ?? 's'
+  await page.evaluate(([vars, id]) => {
     const stage = document.getElementById('stage')
     for (const [key, value] of Object.entries(vars)) stage?.style.setProperty(key, value)
-  }, vars)
-  const select = page.locator(state === 'invalid' ? '#inv' : '#s')
-  if (state === 'invalid') await page.evaluate(() => { document.getElementById('s')?.setAttribute('style', 'display: none'); document.getElementById('inv')?.removeAttribute('style') })
-  else await page.evaluate(() => document.getElementById('inv')?.remove())
-  const open = state === 'open'
+    for (const select of document.querySelectorAll('select')) if (select.id !== id) select.remove()
+  }, [vars, id])
+  const select = page.locator(`#${id}`)
+  const open = demo.state === 'open'
   if (open) {
     await select.click()
     await page.locator('option').first().hover()
-  } else if (state === 'hover-field') {
+  } else if (demo.state === 'hover-field') {
     await select.hover()
-  } else if (state === 'focus') {
+  } else if (demo.state === 'focus') {
     await page.keyboard.press('Tab')
   }
   await page.waitForTimeout(250)
-  const box = await page.locator('#stage').boundingBox()
-  if (!box) throw new Error('no stage')
-  const height = open ? 372 : Math.max(box.height, 96)
-  await page.screenshot({ path: String(file), clip: { x: 0, y: 0, width: 300, height } })
+  let height = Math.ceil((await page.locator('#stage').boundingBox())?.height ?? 80)
+  if (open) {
+    const bottom = await page.evaluate(() => Math.max(...[...document.querySelectorAll('option')].map(option => option.getBoundingClientRect().bottom)))
+    height = Math.min(Math.ceil(bottom) + 28, demo.crop ?? 560)
+  }
+  await writeIndexed(page, await page.screenshot({ clip: { x: 0, y: 0, width: 360, height } }), file)
   if (open) await page.keyboard.press('Escape')
 }
 
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
-const context = await browser.newContext({ viewport: { width: 400, height: 420 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+const context = await browser.newContext({ viewport: { width: 360, height: 600 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
 const page = await context.newPage()
 const only = process.argv[2]
 for (const item of variables) {
   if (!item.demo || (only && item.name !== only)) continue
   const stem = `${out}/${item.name.slice(2)}`
-  await shoot(page, `${stem}-default.png`, item.demo.state, {})
-  await shoot(page, `${stem}-set.png`, item.demo.state, { [item.name]: item.demo.value, ...item.demo.also })
+  await shoot(page, `${stem}-default.png`, item.demo, {})
+  await shoot(page, `${stem}-set.png`, item.demo, { [item.name]: item.demo.value, ...item.demo.also })
   console.log(item.name)
 }
 await browser.close()

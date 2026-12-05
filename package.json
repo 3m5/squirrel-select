@@ -39,6 +39,7 @@
     "site": "npm run build && node scripts/site.mjs",
     "lint": "eslint src scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
     "docs:shots": "npm run build && node scripts/variable-shots.mjs",
+    "docs:shots:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/variable-shots.mjs",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "pack:check": "node scripts/pack-check.mjs",

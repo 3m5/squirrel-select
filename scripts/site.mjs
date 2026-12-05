@@ -98,16 +98,23 @@ function withImageSizes(html) {
 
 const variablesFile = 'site/docs/variables.json'
 const variableShots = 'site/assets/variables'
-const parts = { field: 'Field', list: 'Open list', states: 'States', colors: 'Colors' }
+const parts = { colors: 'Colors', field: 'Field', arrow: 'Arrow', states: 'States', list: 'Open list', options: 'Options' }
+const stages = { 1: 'Start here', 2: 'Spacing and arrow', 3: 'When you need it' }
 
 /**
  * @typedef {{ state: string, value: string, also?: Record<string, string> }} Demo
- * @typedef {{ name: string, part: string, default: string, use: string, text: string, full: string, field: string, demo: Demo | null }} Variable
+ * @typedef {{ name: string, stage: number, part: string, default: string, text: string, styled: string, fallback: string, system: string, listbox: boolean, kind: string, demo: Demo | null }} Variable
  */
 
-/** Cards, table and recipes of the variables page, all from one data file. @param {string} file @param {string[]} errors */
+/** @param {string} text */
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+/** @param {string} text */
+const snippet = text => text.replace(/\n$/, '')
+
+/** Cards, tables, recipes and the console check of the variables page, all from one data file. @param {string} file @param {string[]} errors */
 function variableBlocks(file, errors) {
-  /** @type {{ variables: Variable[], recipes: { want: string, css: string, note?: string }[] }} */
+  /** @type {{ renamed: Record<string, string>, variables: Variable[], recipes: { want: string, css: string, note?: string }[] }} */
   const data = JSON.parse(readFileSync(variablesFile, 'utf8'))
   /** @param {string} md */
   const inline = md => marked.parseInline(md, { async: false })
@@ -121,34 +128,46 @@ function variableBlocks(file, errors) {
     }
     const { width, height } = pngSize(path)
     const alt = kind === 'default' ? `${item.name} at its default` : `${item.name} set to ${item.demo?.value}`
-    // pictures are taken at twice the pixel density
-    return `<figure><img src="../assets/variables/${name}" alt="${attr(alt)}" width="${width / 2}" height="${height / 2}" loading="lazy" decoding="async"><figcaption>${caption}</figcaption></figure>`
+    return `<figure><img src="../assets/variables/${name}" alt="${attr(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async"><figcaption>${caption}</figcaption></figure>`
   }
-  const cards = data.variables.map(item => {
+  /** @param {Variable} item */
+  const where = item => `<span>Styled list: ${inline(item.styled)}</span> <span>Fallback script: ${inline(item.fallback)}</span> <span>System list: ${inline(item.system)}</span>`
+  /** @param {Variable} item */
+  const card = item => {
     const id = `v-${item.name.slice(2)}`
     const pair = item.demo
-      ? `<div class="vpair">${figure(item, 'default', 'Default')}${figure(item, 'set', `<code>${item.demo.value.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`)}</div>`
-      : '<p class="vnote">No picture: this variable has no effect yet.</p>'
+      ? `<div class="vpair">${figure(item, 'default', 'Default')}${figure(item, 'set', `<code>${escapeHtml(item.demo.value)}</code>`)}</div>`
+      : ''
     return `<article class="vcard" id="${item.name.slice(2)}" data-part="${item.part}">
 <h3><code id="${id}">${item.name}</code><button class="button" type="button" data-copy="${id}">Copy</button></h3>
-<p>${inline(item.text.charAt(0).toUpperCase() + item.text.slice(1))}.</p>
+<p>${inline(item.text)}</p>
 ${pair}
-<p class="vmeta"><span>Default: ${inline(item.default)}</span> <span>Fully styled: ${inline(item.full)}</span> <span>Field styled: ${inline(item.field)}</span></p>
+<p class="vmeta"><span>Default: ${inline(item.default)}</span> ${where(item)}</p>
 </article>`
-  })
-  const filter = `<div class="vfilter needs-js" role="group" aria-label="Show variables for"><button type="button" class="button primary" data-part="all" aria-pressed="true">All</button>${Object.entries(parts).map(([key, label]) => `<button type="button" class="button" data-part="${key}" aria-pressed="false">${label}</button>`).join('')}</div>`
-  const tables = Object.entries(parts).map(([key, label]) => {
-    const rows = data.variables.filter(item => item.part === key).map(item =>
-      `<tr><td><code>${item.name}</code></td><td>${inline(item.default)}</td><td>${inline(item.use)}</td><td>${inline(item.full)}</td><td>${inline(item.field)}</td></tr>`)
-    return `<h3>${label}</h3>\n<div class="table-scroll" role="region" tabindex="0" aria-label="${label}">\n<table>\n<thead><tr><th>Variable</th><th>Default</th><th>Used for</th><th>Fully styled</th><th>Field styled</th></tr></thead>\n<tbody>\n${rows.join('\n')}\n</tbody>\n</table>\n</div>`
-  })
-  const recipes = data.recipes.map(item =>
-    `<tr><td>${inline(item.want)}${item.note ? `<br><small>${inline(item.note)}</small>` : ''}</td><td><pre><code>${item.css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code></pre></td></tr>`)
-  return {
-    cards: `${filter}\n<div class="vcards">\n${cards.join('\n')}\n</div>`,
-    table: tables.join('\n'),
-    recipes: `<div class="table-scroll" role="region" tabindex="0" aria-label="I want to">\n<table class="recipes">\n<thead><tr><th>I want</th><th>Set</th></tr></thead>\n<tbody>\n${recipes.join('\n')}\n</tbody>\n</table>\n</div>`,
   }
+  /** @type {Record<string, string>} */
+  const blocks = {}
+  for (const stage of Object.keys(stages)) {
+    const items = data.variables.filter(item => item.stage === Number(stage))
+    blocks[`cards:${stage}`] = `<div class="vcards">\n${items.map(card).join('\n')}\n</div>`
+    const rows = items.map(item =>
+      `<tr><td><code>${item.name}</code></td><td>${inline(item.default)}</td><td>${inline(item.text)}</td><td>${inline(item.styled)}</td><td>${inline(item.fallback)}</td><td>${inline(item.system)}</td></tr>`)
+    blocks[`table:${stage}`] = `<div class="table-scroll" role="region" tabindex="0" aria-label="${stages[/** @type {1} */ (Number(stage))]}">\n<table>\n<thead><tr><th>Variable</th><th>Default</th><th>Used for</th><th>Styled list</th><th>Fallback script</th><th>System list</th></tr></thead>\n<tbody>\n${rows.join('\n')}\n</tbody>\n</table>\n</div>`
+  }
+  blocks.filter = `<div class="vfilter needs-js" role="group" aria-label="Show variables for"><button type="button" class="button primary" data-part="all" aria-pressed="true">All</button>${Object.entries(parts).map(([key, label]) => `<button type="button" class="button" data-part="${key}" aria-pressed="false">${label}</button>`).join('')}</div>`
+  const rows = data.recipes.map(item =>
+    `<tr><td>${inline(item.want)}${item.note ? `<br><small>${inline(item.note)}</small>` : ''}</td><td><pre><code>${escapeHtml(item.css)}</code></pre></td></tr>`)
+  blocks.recipes = `<div class="table-scroll" role="region" tabindex="0" aria-label="I want to">\n<table class="recipes">\n<thead><tr><th>I want</th><th>Set</th></tr></thead>\n<tbody>\n${rows.join('\n')}\n</tbody>\n</table>\n</div>`
+  blocks.listboxes = `<ul>\n${data.variables.filter(item => item.listbox).map(item => `<li><code>${item.name}</code></li>`).join('\n')}\n</ul>`
+  blocks.anatomy = readFileSync('site/docs/_anatomy.html', 'utf8')
+  const names = data.variables.map(item => item.name)
+  const code = readFileSync('site/docs/_check-variables.js', 'utf8')
+    .replace('__KNOWN__', JSON.stringify(names))
+    .replace('__RENAMED__', JSON.stringify(data.renamed))
+    .replace('__COLORS__', JSON.stringify(data.variables.filter(item => item.kind === 'color').map(item => item.name)))
+    .replace('__LENGTHS__', JSON.stringify(data.variables.filter(item => item.kind === 'length').map(item => item.name)))
+  blocks.check = `<pre><code class="language-js">${escapeHtml(snippet(code))}</code></pre>`
+  return blocks
 }
 
 /** @param {string[]} args */
@@ -195,7 +214,7 @@ function fromMarkdown(src, file, errors, page, order) {
   let body = withImageSizes(marked.parser(blocks))
   if (file === variablesFile.replace('.json', '.md')) {
     const blocks = variableBlocks(file, errors)
-    body = body.replace(/<!-- variables:(cards|table|recipes) -->/g, (_, key) => blocks[/** @type {'cards' | 'table' | 'recipes'} */ (key)])
+    body = body.replace(/<!-- variables:([\w:]+) -->/g, (match, key) => blocks[key] ?? (errors.push(`${file}: unknown marker ${match}`), match))
   }
   const hasToc = sections.length >= 3
   if (hasToc) body = body.replace('</p>\n', `</p>\n${toc(sections, 'en')}`)

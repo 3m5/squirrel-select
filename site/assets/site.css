@@ -2305,7 +2305,7 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 
 .vcards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
   gap: var(--space-2);
 }
 
@@ -2343,6 +2343,11 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 
 .vpair figure { margin: 0; }
 
+@media (width < 34rem) {
+  .vpair { grid-template-columns: 1fr; }
+  .vpair img { max-inline-size: 22.5rem; }
+}
+
 .vpair img {
   display: block;
   inline-size: 100%;
@@ -2369,3 +2374,45 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 }
 
 .recipes td:last-child pre { margin: 0; }
+
+/* anatomy pictures: a drawn select with its parts named; wide, so they scroll on a phone */
+.anatomy {
+  overflow-x: auto;
+  margin-block: var(--space-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-m);
+  background: light-dark(#fff, #1e1859);
+}
+
+.anatomy svg {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 46rem;
+  block-size: auto;
+  font-family: var(--font-text);
+}
+
+.anatomy .a-h { font: 700 20px var(--font-display); fill: var(--ink); }
+.anatomy .a-t { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.anatomy .a-v { font: 13.5px var(--font-mono); fill: var(--ink-2); }
+.anatomy .a-lead { fill: none; stroke: light-dark(#2340ff, #8fd8ff); stroke-width: 1.5; }
+.anatomy .a-dot { fill: light-dark(#2340ff, #8fd8ff); }
+.anatomy .a-dim { fill: none; stroke: light-dark(#a8350a, #ffb27a); stroke-width: 1.5; }
+.anatomy .a-dot-dim { fill: light-dark(#a8350a, #ffb27a); }
+.anatomy .a-dimline { fill: none; stroke: light-dark(#a8350a, #ffb27a); stroke-width: 1.5; }
+.anatomy .a-field { fill: #fff; stroke: #7d8691; stroke-width: 2; }
+.anatomy .a-open { stroke: #2754c5; }
+.anatomy .a-hover-f { stroke: #3d4651; }
+.anatomy .a-focus { stroke: #2754c5; }
+.anatomy .a-ring { fill: none; stroke: #2754c5; stroke-width: 2; }
+.anatomy .a-invalid { stroke: #b3261e; stroke-width: 3; }
+.anatomy .a-disabled { fill: #eceef0; stroke: #c3c8ce; }
+.anatomy .a-list { fill: #fff; stroke: #7d8691; stroke-width: 2; }
+.anatomy .a-hover { fill: #eceef0; }
+.anatomy .a-sel { fill: #dbe5fb; stroke: #2754c5; stroke-width: 0; }
+.anatomy .a-text { font-size: 17px; fill: #1c2024; }
+.anatomy .a-text-sel { font-weight: 600; }
+.anatomy .a-dis, .anatomy .a-ph, .anatomy .a-group { fill: #4a525c; }
+.anatomy .a-group { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.anatomy .a-arrow, .anatomy .a-check { fill: none; stroke: #596370; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.anatomy .a-check { stroke: #2754c5; stroke-width: 2.5; }

@@ -60,7 +60,7 @@ For dark mode, declare it on your page. The stylesheet follows your page and nev
 
 ## 4. Optional: the styled list in Firefox
 
-Without more, Firefox shows its own list under your styled field. One more line gives Firefox, and Safari before 27, the same open list as Chrome when someone clicks with the mouse:
+Without more, Firefox shows its own list under your styled field. One more line gives Firefox the same open list as Chrome when someone clicks with the mouse. Chrome and Edge 125 to 134 and Safari 26 are built for, but not yet tested:
 
 ```js
 import '@3m5-de/squirrel-select/fallback'

@@ -13,9 +13,9 @@ test('the data lists exactly the variables the stylesheet reads', () => {
   expect([...names].sort()).toEqual(read)
 })
 
-test('the three steps hold 10, 7 and 31 variables', () => {
+test('the three steps hold 11, 7 and 30 variables', () => {
   const count = (stage: number) => data.variables.filter((v: { stage: number }) => v.stage === stage).length
-  expect([count(1), count(2), count(3)]).toEqual([10, 7, 31])
+  expect([count(1), count(2), count(3)]).toEqual([11, 7, 30])
 })
 
 test('every old name points to a name that exists', () => {
@@ -27,17 +27,39 @@ test('the page has a card, a table row and a picture pair for each variable', as
   await page.goto('docs/variables.html')
   await expect(page.locator('.vcard')).toHaveCount(names.length)
   await expect(page.locator('main table:has(th:text-is("Variable")) tbody tr')).toHaveCount(names.length)
-  for (const v of data.variables) if (v.demo) await expect(page.locator(`#${v.name.slice(2)} img`)).toHaveCount(2)
+  for (const v of data.variables) {
+    if (!v.demo) continue
+    // the open list needs a picture; the closed field is a live select with the variable set inline
+    if (v.demo.state === 'open') await expect(page.locator(`#${v.name.slice(2)} img`)).toHaveCount(2)
+    else await expect(page.locator(`#${v.name.slice(2)} select.sqs`)).toHaveCount(2)
+  }
 })
 
 test('the filter shows one part and the card copy button names the variable', async ({ page }) => {
   await page.goto('docs/variables.html')
-  await page.getByRole('button', { name: 'Open list', exact: true }).click()
+  await page.getByRole('button', { name: /^Open list \(\d+\)$/ }).click()
   const shown = await page.locator('.vcard:visible').evaluateAll(cards => cards.map(card => card.getAttribute('data-part')))
   expect(shown.length).toBeGreaterThan(5)
   expect(new Set(shown)).toEqual(new Set(['list']))
-  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Spacing and arrow', level: 2 })).toBeHidden()
+  await page.getByRole('button', { name: /^All \(\d+\)$/ }).click()
   await expect(page.locator('.vcard:visible')).toHaveCount(names.length)
+  await expect(page.getByRole('button', { name: 'Copy --sqs-text', exact: true })).toBeVisible()
+})
+
+test('search finds a variable by name or by what you want, and a link to a hidden card shows it', async ({ page }) => {
+  await page.goto('docs/variables.html')
+  const visible = () => page.locator('.vcard:visible').evaluateAll(cards => cards.map(card => card.id))
+  await page.getByLabel('Search the variables').fill('error')
+  await expect.poll(visible).toContain('sqs-invalid')
+  expect(await visible()).toContain('sqs-invalid-ring')
+  await page.getByLabel('Search the variables').fill('gap')
+  await expect.poll(visible).toContain('sqs-list-offset')
+  await page.getByLabel('Search the variables').fill('zzzz')
+  await expect.poll(visible).toEqual([])
+  await page.evaluate(() => { location.hash = 'sqs-radius' })
+  await expect(page.locator('#sqs-radius')).toBeVisible()
+  await expect(page.getByLabel('Search the variables')).toHaveValue('')
 })
 
 async function snippet(page: import('@playwright/test').Page) {
@@ -48,9 +70,9 @@ async function snippet(page: import('@playwright/test').Page) {
 test('the console check finds unknown names, old names, a bare 0 and wrong kinds of value', async ({ page }) => {
   const code = await snippet(page)
   await page.setContent(`<style>
-    .a { --sqs-nope: 1px; --sqs-border: red; --sqs-height: 0; --sqs-bg: 1px solid red; --sqs-invalid-ring: 0 0 0 1px red; --sqs-gap: 0px; --sqs-radius: 4px; --sqs-text: light-dark(#111, #eee); --sqs-list-radius: 0 }
+    .a { --sqs-nope: 1px; --sqs-border: red; --sqs-height: 0; --sqs-bg: 1px solid red; --sqs-invalid-ring: 0 0 0 1px red; --sqs-focus-ring: 0 solid red; --sqs-gap: 0px; --sqs-radius: 4px; --sqs-text: light-dark(#111, #eee); --sqs-list-radius: 0; --sqs-font-size: 1; --sqs-arrow-width: .5; --sqs-border-width: 1px solid red; --sqs-list-shadow: red; --sqs-border-colour: red }
     @media screen { .b { --sqs-arrow-size: .5em; --sqs-border-width: 0 0 1px } }
-  </style><div class="a"></div><p style="--sqs-arrow-width: 0; --sqs-focus-ring: 0 solid red"></p>`)
+  </style><div class="a"></div><p style="--sqs-arrow-width: 0; --sqs-invalid-ring: 0 0 0 3px rgb(255 0 0 / .5)"></p>`)
   const found: { where: string, variable: string, problem: string }[] = await page.evaluate(code)
   const byName = Object.fromEntries(found.map(f => [f.variable, f.problem]))
   expect(byName['--sqs-nope']).toMatch(/not a SquirrelSelect variable/)
@@ -61,7 +83,12 @@ test('the console check finds unknown names, old names, a bare 0 and wrong kinds
   expect(byName['--sqs-arrow-width']).toMatch(/write 0px/)
   expect(byName['--sqs-bg']).toMatch(/not a color/)
   expect(byName['--sqs-invalid-ring']).toMatch(/shape only/)
-  for (const fine of ['--sqs-gap', '--sqs-radius', '--sqs-text', '--sqs-border-width', '--sqs-focus-ring']) expect(byName[fine], fine).toBeUndefined()
+  expect(byName['--sqs-font-size']).toMatch(/not a length/)
+  expect(byName['--sqs-border-width']).toMatch(/not a valid border-width/)
+  expect(byName['--sqs-list-shadow']).toMatch(/not a valid box-shadow/)
+  expect(byName['--sqs-border-colour']).toMatch(/did you mean --sqs-border-color\?/)
+  expect(found.filter(f => f.variable === '--sqs-invalid-ring' && /shape only/.test(f.problem))).toHaveLength(2)
+  for (const fine of ['--sqs-gap', '--sqs-radius', '--sqs-text', '--sqs-focus-ring']) expect(byName[fine], fine).toBeUndefined()
 })
 
 test('the console check is quiet for correct variables', async ({ page }) => {

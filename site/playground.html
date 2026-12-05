@@ -1,9 +1,9 @@
 <title>Playground – SquirrelSelect</title>
-<meta name="description" content="Try SquirrelSelect’s CSS variables with sliders and color pickers, check the contrast in light and dark, and copy the CSS.">
+<meta name="description" content="Try all 48 SquirrelSelect CSS variables, check the contrast in light and dark, and copy the CSS with only the values you changed.">
 
 <main id="main">
   <h1>Playground</h1>
-  <p>Move a slider, look at the result, copy the CSS. The output lists only the CSS variables you changed. The preview is neutral on purpose, like a page without its own style.</p>
+  <p>Type a value for any of the 48 CSS variables, look at the result, copy the CSS. An empty field keeps the default. The output lists only the variables you changed. The preview is neutral on purpose, like a page without its own style.</p>
   <noscript><p><strong>The playground needs JavaScript.</strong> The preview below shows the default look. Every CSS variable is listed in <a href="docs/variables.html">CSS variables</a>.</p></noscript>
 
   <div class="pg">
@@ -78,40 +78,8 @@
           </select>
         </div>
       </fieldset>
-      <fieldset>
-        <legend class="eyebrow">Colors</legend>
-        <p class="hint">For the preview in <strong id="color-mode">Light</strong>. Switch the preview to <span id="color-other">Dark</span> to set those colors.</p>
-        <div class="row"><label for="c-accent">Accent</label><input type="color" id="c-accent" data-color="accent"><code>--sqs-accent</code></div>
-        <div class="row"><label for="c-text">Text</label><input type="color" id="c-text" data-color="text"><code>--sqs-text</code></div>
-        <div class="row"><label for="c-bg">Field</label><input type="color" id="c-bg" data-color="bg"><code>--sqs-bg</code></div>
-        <div class="row"><label for="c-surface">List</label><input type="color" id="c-surface" data-color="surface"><code>--sqs-list-bg</code></div>
-        <div class="row"><label for="c-border">Border</label><input type="color" id="c-border" data-color="border"><code>--sqs-border-color</code></div>
-      </fieldset>
-      <fieldset>
-        <legend class="eyebrow">Shape and size</legend>
-        <div class="row"><label for="n-radius">Corner radius</label><output for="n-radius"></output><input type="range" id="n-radius" data-size="radius"></div>
-        <div class="row"><label for="n-border-width">Border width</label><output for="n-border-width"></output><input type="range" id="n-border-width" data-size="borderWidth"></div>
-        <div class="row"><label for="n-font-size">Font size</label><output for="n-font-size"></output><input type="range" id="n-font-size" data-size="fontSize"></div>
-        <div class="row"><label for="n-pad-block">Padding top and bottom</label><output for="n-pad-block"></output><input type="range" id="n-pad-block" data-size="padBlock"></div>
-        <div class="row"><label for="n-pad-inline">Padding at the sides</label><output for="n-pad-inline"></output><input type="range" id="n-pad-inline" data-size="padInline"></div>
-      </fieldset>
-      <fieldset>
-        <legend class="eyebrow">Open list and options</legend>
-        <div class="row"><label for="c-hover">Option under the mouse</label><input type="color" id="c-hover" data-color="hover"><code>--sqs-option-bg-hover</code></div>
-        <div class="row"><label for="c-selected">Checked option</label><input type="color" id="c-selected" data-color="selected"><code>--sqs-option-bg-selected</code></div>
-        <div class="row"><label for="n-list-radius">List corners</label><output for="n-list-radius"></output><input type="range" id="n-list-radius" data-size="listRadius"></div>
-        <div class="row"><label for="n-list-padding">Space inside the list</label><output for="n-list-padding"></output><input type="range" id="n-list-padding" data-size="listPadding"></div>
-        <div class="row"><label for="n-list-offset">Gap to the field</label><output for="n-list-offset"></output><input type="range" id="n-list-offset" data-size="listOffset"></div>
-        <div class="row"><label for="n-option-pad">Option padding top and bottom</label><output for="n-option-pad"></output><input type="range" id="n-option-pad" data-size="optionPad"></div>
-      </fieldset>
-      <fieldset>
-        <legend class="eyebrow">States</legend>
-        <div class="row"><label for="c-border-hover">Border under the mouse</label><input type="color" id="c-border-hover" data-color="borderHover"><code>--sqs-border-color-hover</code></div>
-        <div class="row"><label for="c-bg-disabled">Disabled field</label><input type="color" id="c-bg-disabled" data-color="bgDisabled"><code>--sqs-bg-disabled</code></div>
-        <div class="row"><label for="c-text-disabled">Disabled text</label><input type="color" id="c-text-disabled" data-color="textDisabled"><code>--sqs-text-disabled</code></div>
-        <div class="row"><label for="n-focus-offset">Focus ring distance</label><output for="n-focus-offset"></output><input type="range" id="n-focus-offset" data-size="focusOffset"></div>
-      </fieldset>
-      <div><button class="button" type="button" id="reset">Reset everything</button></div>
+      <!-- variables:playground -->
+      <div class="row"><button class="button" type="button" id="reset">Reset everything</button><output id="changed" aria-live="off"></output></div>
     </form>
 
     <div class="output needs-js">

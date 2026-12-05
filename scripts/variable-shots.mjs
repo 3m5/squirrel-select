@@ -125,7 +125,7 @@ async function writeIndexed(page, shot, file) {
 /** @type {Record<string, string>} */
 const target = { invalid: 'inv', placeholder: 'ph', disabled: 'dis' }
 
-/** @param {import('@playwright/test').Page} page @param {string} file @param {{ state: string, crop?: number }} demo @param {Record<string, string>} vars */
+/** @param {import('@playwright/test').Page} page @param {string} file @param {{ state: string, crop?: number, wide?: number }} demo @param {Record<string, string>} vars */
 async function shoot(page, file, demo, vars) {
   await page.setContent(scene)
   const id = target[demo.state] ?? 's'
@@ -150,20 +150,23 @@ async function shoot(page, file, demo, vars) {
     const bottom = await page.evaluate(() => Math.max(...[...document.querySelectorAll('option')].map(option => option.getBoundingClientRect().bottom)))
     height = Math.min(Math.ceil(bottom) + 28, demo.crop ?? 560)
   }
-  await writeIndexed(page, await page.screenshot({ clip: { x: 0, y: 0, width: 360, height } }), file)
+  await writeIndexed(page, await page.screenshot({ clip: { x: 0, y: 0, width: demo.wide ?? 360, height } }), file)
   if (open) await page.keyboard.press('Escape')
 }
 
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
-const context = await browser.newContext({ viewport: { width: 360, height: 600 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+const context = await browser.newContext({ viewport: { width: 560, height: 600 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
 const page = await context.newPage()
 const only = process.argv[2]
 for (const item of variables) {
-  if (!item.demo || (only && item.name !== only)) continue
+  if (item.demo?.state !== 'open' || (only && item.name !== only)) continue
   const stem = `${out}/${item.name.slice(2)}`
-  await shoot(page, `${stem}-default.png`, item.demo, {})
-  await shoot(page, `${stem}-set.png`, item.demo, { [item.name]: item.demo.value, ...item.demo.also })
+  // the option under the keyboard focus would show a ring that is not what the card is about
+  /** @type {Record<string, string>} */
+  const quiet = item.name.startsWith('--sqs-focus') ? {} : { '--sqs-focus-ring': 'none' }
+  await shoot(page, `${stem}-default.png`, item.demo, quiet)
+  await shoot(page, `${stem}-set.png`, item.demo, { ...quiet, [item.name]: item.demo.value, ...item.demo.also })
   console.log(item.name)
 }
 await browser.close()

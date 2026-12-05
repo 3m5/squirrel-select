@@ -18,13 +18,14 @@
    "text": "Text color of the field. The options follow it, unless you set `--sqs-option-text`.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes, also in the Firefox list",
+   "system": "yes; in Chrome and Edge 123 to 134 also the options",
    "listbox": true,
    "demo": {
     "state": "open",
     "value": "#0b6b3a"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "font color writing"
   },
   {
    "name": "--sqs-muted",
@@ -40,7 +41,8 @@
     "state": "open",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "gray grey quiet secondary hint"
   },
   {
    "name": "--sqs-accent",
@@ -56,7 +58,8 @@
     "state": "open",
     "value": "#b0185a"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "brand primary highlight blue focus"
   },
   {
    "name": "--sqs-invalid",
@@ -72,7 +75,8 @@
     "state": "invalid",
     "value": "#7a1fa2"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "error red wrong required validation"
   },
   {
    "name": "--sqs-border-color",
@@ -82,13 +86,14 @@
    "text": "Border color of the field. The list follows it, unless you set `--sqs-list-border-color`.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "field only",
    "listbox": true,
    "demo": {
     "state": "closed",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "outline frame line stroke"
   },
   {
    "name": "--sqs-bg",
@@ -104,7 +109,8 @@
     "state": "closed",
     "value": "#fff0c2"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "background field fill"
   },
   {
    "name": "--sqs-font-size",
@@ -114,13 +120,14 @@
    "text": "Text size, and with it the overall size: spacing, height and corners are in `em`.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes, at least `16px` on touch",
+   "system": "yes, also the text in the list; at least `16px` on touch",
    "listbox": true,
    "demo": {
     "state": "closed",
     "value": "1.375rem"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "text size scale"
   },
   {
    "name": "--sqs-radius",
@@ -130,13 +137,14 @@
    "text": "Corners of the field. The list takes it, at most `.75em`, so a pill-shaped field does not make a pill-shaped list.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "field only",
    "listbox": false,
    "demo": {
     "state": "closed",
     "value": "999px"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "corners round rounded"
   },
   {
    "name": "--sqs-focus-ring",
@@ -144,15 +152,16 @@
    "part": "states",
    "default": "`2px solid` accent",
    "text": "Outline for keyboard focus, a full `outline` value. `none` also removes the mark from the options, so keep a visible ring.",
-   "styled": "yes",
-   "fallback": "yes",
+   "styled": "yes, also the focused option",
+   "fallback": "field only, the list never takes focus",
    "system": "yes",
    "listbox": true,
    "demo": {
     "state": "focus",
     "value": "4px solid #b0185a"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "outline keyboard focus"
   },
   {
    "name": "--sqs-height",
@@ -162,13 +171,14 @@
    "text": "Minimum height of the field. Never below `24px`, and `44px` on touch.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "yes; at least `44px` on touch",
    "listbox": false,
    "demo": {
     "state": "closed",
     "value": "4em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "size tall low dense compact"
   },
   {
    "name": "--sqs-padding-block",
@@ -184,7 +194,8 @@
     "state": "closed",
     "value": "1em"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "space inside top bottom vertical"
   },
   {
    "name": "--sqs-padding-inline",
@@ -200,7 +211,8 @@
     "state": "closed",
     "value": "1.5em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "space inside sides horizontal"
   },
   {
    "name": "--sqs-gap",
@@ -210,13 +222,14 @@
    "text": "Space between text and arrow, and between checkmark or icon and text in the list.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "text and arrow",
+   "system": "between text and arrow only",
    "listbox": false,
    "demo": {
-    "state": "open",
-    "value": "1.25em"
+    "state": "closed",
+    "value": "2em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "space between text arrow checkmark distance"
   },
   {
    "name": "--sqs-border-width",
@@ -226,13 +239,14 @@
    "text": "Border width of the field. One to four values work. The list takes it, unless you set `--sqs-list-border-width`.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "field only",
    "listbox": true,
    "demo": {
     "state": "closed",
     "value": "3px"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "thickness line stroke"
   },
   {
    "name": "--sqs-arrow-width",
@@ -246,9 +260,10 @@
    "listbox": false,
    "demo": {
     "state": "closed",
-    "value": "1em"
+    "value": "1.25em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "chevron size"
   },
   {
    "name": "--sqs-arrow-height",
@@ -262,13 +277,14 @@
    "listbox": false,
    "demo": {
     "state": "closed",
-    "value": "1em",
+    "value": "1.25em",
     "also": {
      "--sqs-arrow-image": "conic-gradient(from -45deg at 50% 100%, #c2410c 90deg, #0000 0)",
      "--sqs-arrow-width": ".5em"
     }
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "chevron size"
   },
   {
    "name": "--sqs-arrow-inset",
@@ -282,9 +298,10 @@
    "listbox": false,
    "demo": {
     "state": "closed",
-    "value": "2em"
+    "value": "3em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "chevron distance edge margin"
   },
   {
    "name": "--sqs-placeholder-text",
@@ -292,15 +309,16 @@
    "part": "states",
    "default": "`--sqs-muted`",
    "text": "Text color while the empty option (`value=\"\"`) is chosen.",
-   "styled": "yes",
-   "fallback": "yes",
-   "system": "yes",
+   "styled": "yes, also the empty option in the list",
+   "fallback": "yes, also the empty option in the list",
+   "system": "field only",
    "listbox": false,
    "demo": {
     "state": "placeholder",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "nothing chosen empty prompt"
   },
   {
    "name": "--sqs-border-color-hover",
@@ -310,13 +328,14 @@
    "text": "Border color of the field under the mouse.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "yes, except on touch",
    "listbox": false,
    "demo": {
     "state": "hover-field",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "mouse over"
   },
   {
    "name": "--sqs-border-color-open",
@@ -326,13 +345,14 @@
    "text": "Border color of the field while the list is open.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "yes",
+   "system": "no",
    "listbox": false,
    "demo": {
     "state": "open",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "expanded"
   },
   {
    "name": "--sqs-border-color-disabled",
@@ -348,7 +368,8 @@
     "state": "disabled",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "locked"
   },
   {
    "name": "--sqs-bg-disabled",
@@ -364,7 +385,8 @@
     "state": "disabled",
     "value": "#ffd9a8"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "locked greyed"
   },
   {
    "name": "--sqs-text-disabled",
@@ -372,15 +394,16 @@
    "part": "states",
    "default": "`--sqs-muted`",
    "text": "Text color of a disabled field and of disabled options.",
-   "styled": "yes",
-   "fallback": "yes",
-   "system": "yes",
+   "styled": "yes, also disabled options",
+   "fallback": "yes, also disabled options",
+   "system": "yes; in Chrome and Edge 123 to 134 also disabled options",
    "listbox": true,
    "demo": {
     "state": "disabled",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "locked greyed"
   },
   {
    "name": "--sqs-invalid-ring",
@@ -396,7 +419,8 @@
     "state": "invalid",
     "value": "inset 0 0 0 4px"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "error shape glow shadow"
   },
   {
    "name": "--sqs-focus-offset",
@@ -404,7 +428,7 @@
    "part": "states",
    "default": "`2px`",
    "text": "Distance between the focus ring and the field.",
-   "styled": "yes",
+   "styled": "field only",
    "fallback": "yes",
    "system": "yes",
    "listbox": true,
@@ -412,7 +436,8 @@
     "state": "focus",
     "value": "6px"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "outline distance"
   },
   {
    "name": "--sqs-arrow-color",
@@ -428,7 +453,8 @@
     "state": "closed",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "chevron"
   },
   {
    "name": "--sqs-arrow-image",
@@ -447,7 +473,8 @@
      "--sqs-arrow-width": ".5em"
     }
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "chevron icon svg own"
   },
   {
    "name": "--sqs-arrow-image-open",
@@ -466,23 +493,25 @@
      "--sqs-arrow-width": ".5em"
     }
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "chevron icon svg open up"
   },
   {
    "name": "--sqs-list-bg",
-   "stage": 3,
+   "stage": 1,
    "part": "list",
    "default": "`#fff` / `#252b32`",
    "text": "Background of the open list and of list boxes.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "Firefox list only",
+   "system": "only in Chrome and Edge 123 to 134",
    "listbox": true,
    "demo": {
     "state": "open",
     "value": "#fff0c2"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "dropdown menu popup panel background"
   },
   {
    "name": "--sqs-list-border-color",
@@ -498,7 +527,8 @@
     "state": "open",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "dropdown menu popup outline"
   },
   {
    "name": "--sqs-list-border-width",
@@ -514,7 +544,8 @@
     "state": "open",
     "value": "3px"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "dropdown menu popup outline"
   },
   {
    "name": "--sqs-list-radius",
@@ -530,7 +561,8 @@
     "state": "open",
     "value": "0px"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup corners"
   },
   {
    "name": "--sqs-list-padding",
@@ -546,7 +578,8 @@
     "state": "open",
     "value": ".75em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup space inside"
   },
   {
    "name": "--sqs-list-offset",
@@ -562,7 +595,8 @@
     "state": "open",
     "value": "1em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup gap distance field"
   },
   {
    "name": "--sqs-list-min-width",
@@ -576,9 +610,11 @@
    "listbox": false,
    "demo": {
     "state": "open",
-    "value": "16em"
+    "value": "28em",
+    "wide": 520
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup wider"
   },
   {
    "name": "--sqs-list-max-width",
@@ -594,7 +630,8 @@
     "state": "open",
     "value": "0px"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup same width as field"
   },
   {
    "name": "--sqs-list-max-height",
@@ -611,7 +648,8 @@
     "value": "7em",
     "crop": 250
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "dropdown menu popup scroll long"
   },
   {
    "name": "--sqs-list-shadow",
@@ -627,7 +665,8 @@
     "state": "open",
     "value": "0 1rem 2rem #0007"
    },
-   "kind": "other"
+   "kind": "other",
+   "keywords": "dropdown menu popup elevation"
   },
   {
    "name": "--sqs-option-text",
@@ -637,13 +676,14 @@
    "text": "Text color of the options.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "Firefox list only",
+   "system": "only in Chrome and Edge 123 to 134",
    "listbox": true,
    "demo": {
     "state": "open",
     "value": "#0b6b3a"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "item row"
   },
   {
    "name": "--sqs-option-text-selected",
@@ -653,13 +693,14 @@
    "text": "Text color of the checked option.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "no",
+   "system": "only in Chrome and Edge 123 to 134, while another option is highlighted",
    "listbox": true,
    "demo": {
     "state": "open",
     "value": "#7a1fa2"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "item row chosen checked"
   },
   {
    "name": "--sqs-option-bg-hover",
@@ -675,7 +716,8 @@
     "state": "open",
     "value": "#ffd9a8"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "item row mouse over"
   },
   {
    "name": "--sqs-option-bg-selected",
@@ -691,7 +733,8 @@
     "state": "open",
     "value": "#bfe8cf"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "item row chosen checked highlight"
   },
   {
    "name": "--sqs-option-padding-block",
@@ -707,7 +750,8 @@
     "state": "open",
     "value": ".875em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "item row space tall dense"
   },
   {
    "name": "--sqs-option-padding-inline",
@@ -715,15 +759,16 @@
    "part": "options",
    "default": "`.5em`",
    "text": "Space at the sides of each option. Group labels keep their own space.",
-   "styled": "yes",
-   "fallback": "yes",
+   "styled": "yes, but not group labels",
+   "fallback": "yes, but not group labels",
    "system": "no",
    "listbox": true,
    "demo": {
     "state": "open",
     "value": "1.25em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "item row space sides indent"
   },
   {
    "name": "--sqs-option-height",
@@ -739,7 +784,8 @@
     "state": "open",
     "value": "3em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "item row tall dense"
   },
   {
    "name": "--sqs-option-radius",
@@ -755,7 +801,8 @@
     "state": "open",
     "value": "999px"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "item row corners round"
   },
   {
    "name": "--sqs-checkmark-color",
@@ -771,7 +818,8 @@
     "state": "open",
     "value": "#c2410c"
    },
-   "kind": "color"
+   "kind": "color",
+   "keywords": "tick check selected"
   },
   {
    "name": "--sqs-checkmark-size",
@@ -787,59 +835,72 @@
     "state": "open",
     "value": "1.25em"
    },
-   "kind": "length"
+   "kind": "length",
+   "keywords": "tick check selected"
   }
  ],
  "recipes": [
   {
-   "want": "a bold selected option",
-   "css": "--sqs-option-bg-selected: light-dark(#cfdcff, #2a3f78);\n--sqs-option-text-selected: light-dark(#0f2a6b, #fff);\n--sqs-checkmark-size: 1em;"
+   "want": "a stronger selected option",
+   "css": "--sqs-option-bg-selected: var(--ds-brand);\n--sqs-option-text-selected: #fff;\n--sqs-checkmark-color: #fff;",
+   "note": "Replace `--ds-brand` with your brand color, dark enough for white text.",
+   "fallback": "yes"
   },
   {
    "want": "only a line below the field",
-   "css": ".sqs {\n  --sqs-border-width: 0 0 1px;\n  --sqs-radius: 0px;\n  --sqs-invalid-ring: inset 0 -1px 0 0;\n}",
-   "note": "Needs `--sqs-list-border-width: 1px` when the list should keep a full border."
+   "css": ".sqs {\n  --sqs-border-width: 0 0 1px;\n  --sqs-radius: 0px;\n  --sqs-invalid-ring: inset 0 -1px 0 0;\n  --sqs-list-border-width: 1px;\n  --sqs-list-radius: .375em;\n}",
+   "note": "The last two lines give the open list a full border and rounded corners again.",
+   "fallback": "yes"
   },
   {
    "want": "the list a little further from the field",
-   "css": "--sqs-list-offset: .5em;"
+   "css": "--sqs-list-offset: .5em;",
+   "fallback": "yes"
   },
   {
    "want": "a list wider than the field",
-   "css": "--sqs-list-min-width: 18em;"
+   "css": "--sqs-list-min-width: 18em;",
+   "fallback": "yes"
   },
   {
    "want": "a list exactly as wide as the field",
    "css": "--sqs-list-max-width: 0px;",
-   "note": "Long options then wrap or are cut by the system."
+   "note": "Long options then wrap or are cut by the system.",
+   "fallback": "yes"
   },
   {
    "want": "a dense admin form",
-   "css": "--sqs-font-size: .875rem;\n--sqs-padding-block: .25em;\n--sqs-height: 2em;\n--sqs-option-height: 1.75em;\n--sqs-option-padding-block: .25em;"
+   "css": "--sqs-font-size: .875rem;\n--sqs-padding-block: .25em;\n--sqs-height: 2em;\n--sqs-option-height: 1.75em;\n--sqs-option-padding-block: .25em;",
+   "fallback": "yes"
   },
   {
    "want": "the error state of my own system",
    "css": "--sqs-invalid: var(--color-danger);",
-   "note": "Mark the field with `aria-invalid=\"true\"` to show the error at once. `:user-invalid` shows it only after the user has left the field."
+   "note": "Mark the field with `aria-invalid=\"true\"` to show the error at once. `:user-invalid` shows it only after the user has left the field.",
+   "fallback": "yes"
   },
   {
    "want": "no arrow",
    "css": "--sqs-arrow-width: 0px;",
-   "note": "Write `0px`. A bare `0` has no unit and hides the arrow, but the padding at the end is lost."
+   "note": "Write `0px`. A bare `0` has no unit and hides the arrow, but the padding at the end is lost.",
+   "fallback": "yes"
   },
   {
    "want": "my own arrow in my own color",
    "css": "--sqs-arrow-color: #b0185a;\n--sqs-arrow-width: .5em;\n--sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color) 90deg, #0000 0);",
-   "note": "Set `--sqs-arrow-color` on the same element, because the gradient reads it where you write it."
+   "note": "Set `--sqs-arrow-color` on the same element, because the gradient reads it where you write it.",
+   "fallback": "yes"
   },
   {
    "want": "my brand color and dark mode",
-   "css": ":root { color-scheme: light dark; }\n.sqs { --sqs-accent: light-dark(#b0185a, #ff8cc6); }"
+   "css": ":root { color-scheme: light dark; }\n.sqs { --sqs-accent: light-dark(#b0185a, #ff8cc6); }",
+   "fallback": "yes"
   },
   {
    "want": "map SquirrelSelect to my design system",
    "css": ".sqs {\n  --sqs-text: var(--ds-text);\n  --sqs-muted: var(--ds-text-subtle);\n  --sqs-accent: var(--ds-brand);\n  --sqs-invalid: var(--ds-danger);\n  --sqs-border-color: var(--ds-border);\n  --sqs-bg: var(--ds-input-bg);\n  --sqs-list-bg: var(--ds-surface-raised);\n  --sqs-radius: var(--ds-radius-control);\n  --sqs-font-size: var(--ds-font-size-control);\n}",
-   "note": "Nine variables carry most designs. The rest follow from them."
+   "note": "Nine variables carry most designs. The rest follow from them.",
+   "fallback": "yes"
   }
  ]
 }

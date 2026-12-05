@@ -50,7 +50,7 @@ Make it yours with CSS variables, on any parent element:
 | Where | Closed field | Open list |
 |---|---|---|
 | Chrome and Edge 135+, Safari 27+ on desktop, with mouse or trackpad | styled | styled |
-| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | from the browser or system, or styled with the optional script and a mouse |
+| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | from the browser or system, or styled with the optional script and a mouse (script tested in Firefox) |
 | Touch devices (phones, tablets without mouse or trackpad) | styled, at least 16px text and 44px high | native picker |
 | Older browsers (Chrome < 123, Firefox < 120, Safari < 17.5) | browser default | browser default |
 

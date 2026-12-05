@@ -2,7 +2,7 @@
 
 An optional script styles the open list in Firefox and other browsers without `base-select`. The stylesheet needs no JavaScript.
 
-It works on a mouse click in Firefox, Safari 17.5 to 26, and Chrome and Edge 123 to 134. Without the script, the stylesheet is complete and those browsers show their own list.
+The script loads only where the browser has anchor positioning and popovers. It reacts to a mouse click, and the keyboard opens the system list. Tested: Firefox on Linux. Built for, not yet tested: Chrome and Edge 125 to 134, Safari 26, Firefox on Windows and macOS. Not loaded, so the system list stays: Chrome and Edge 123 to 124, Safari 17.5 to 25, Firefox before 147. Without the script, the stylesheet is complete and those browsers show their own list.
 
 <picture>
 <source srcset="../assets/ci/fallback-country-dark-firefox-linux.png" media="(prefers-color-scheme: dark)" width="346" height="321">
@@ -36,7 +36,7 @@ There are no options and no functions to call. Keep stylesheet and script on the
 ## What it does
 
 - A click with the mouse on a select opens the styled list under the field, or above it when there is no room. Choosing sets the value and fires `input` and `change`, as the native list does.
-- The real `<select>` stays the one you focus and type into. The arrow keys and Space open the native list, seamlessly, even while the styled one is open. Escape closes only the list, also inside a dialog, and Enter does not submit the form.
+- The real `<select>` stays the one you focus and type into. The arrow keys and Space hand over to the native list, even while the styled one is open; whether it opens at once in every browser is not tested. Escape closes only the list, also inside a dialog, and Enter does not submit the form.
 - For screen readers the styled list is a named listbox. Touch, keyboard, screen readers and voice control get the native list, as before.
 - It styles the list with the same variables as Chrome does. Variables set on the select or on any parent arrive, and the text styles of the select are taken over.
 - In forced colors, such as Windows contrast themes, the stylesheet steps back to the native select, and so does the script.
@@ -49,7 +49,7 @@ There are no options and no functions to call. Keep stylesheet and script on the
 - **Neighbors.** Selectors such as `select + .hint` do not match while the list is open.
 - **Error state after a choice.** After a choice in the styled list, Firefox does not mark the field `:user-invalid` or `:user-valid`, not even after the field loses focus, until someone types or submits. Use `aria-invalid="true"` where the error must show at once.
 - **Scrolling.** If the page or a container around the field scrolls, the list closes, also when the field itself stands still, for example in a fixed header. Scrolling inside the list works.
-- **Chrome and Edge 123 to 134.** A click on the label of the select opens the native list there.
+- **Chrome and Edge 125 to 134.** A click on the label of the select opens the native list there.
 - **No stylesheet.** Without the stylesheet nothing happens, and there is no warning. A warning appears in the console only when the select has `appearance: none` but the values from the stylesheet are missing, for example with an old version of it.
 
 While it is open, the script writes `anchor-name` and `data-sqs-open` on the select. It gives a label without an `id` an `id` for `aria-labelledby`.
@@ -60,4 +60,4 @@ The script runs under `script-src 'self'` and `style-src 'self'`; it needs no in
 
 ## What we have not tested
 
-Safari 26 and its menu behavior, Chrome and Edge 125 to 134, Firefox on Windows and macOS, and real assistive technology. The automated tests run in Chromium, Firefox and WebKit on Linux. See [Browser support](browser-support.html).
+Safari 26 and its menu behavior, Chrome and Edge 125 to 134, Firefox on Windows and macOS, and real assistive technology. The automated tests of the script run in Firefox on Linux. In Chromium and WebKit, which have `base-select`, they only check that the script stays out of the way. See [Browser support](browser-support.html).

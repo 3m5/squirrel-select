@@ -1,8 +1,8 @@
 # CSS variables
 
-SquirrelSelect has 48 CSS variables. Ten are enough for most designs, and every other one follows from them until you set it. How to set them: [Theming](theming.html).
+SquirrelSelect has 48 CSS variables. Eleven are enough for most designs, and every other one follows from them until you set it. How to set them: [Theming](theming.html).
 
-Each variable lists where it works. "Styled list" means Chrome, Edge and Safari 27 or later, where the open list is drawn by the browser from your variables. "Fallback script" means Firefox, Safari 17.5 to 26, and Chrome and Edge 123 to 134 with a mouse, once you add the [optional script](how-it-works.html). "System list" means the list the browser draws on its own: without the script, and on touch devices. The closed field is styled everywhere. See [How it works](how-it-works.html).
+Each variable lists where it works. "Styled list" means Chrome, Edge and Safari 27 or later, where the open list is drawn by the browser from your variables. "Fallback script" means the browsers without `base-select` with a mouse, once you add the [optional script](fallback.html). Tested: Firefox on Linux. Built for, not yet tested: Chrome and Edge 125 to 134, Safari 26, Firefox on Windows and macOS. Not loaded, so the system list stays: Chrome and Edge 123 to 124, Safari 17.5 to 25, Firefox before 147. "System list" means the list the browser draws on its own: without the script, and on touch devices. The field looks the same in all three ways; the columns differ only in the open list and in the open and hover states. Firefox's system list takes only the font size from the page. See [How it works](how-it-works.html).
 
 ## How the names work
 
@@ -29,7 +29,7 @@ What follows from what:
 
 ## Where each variable sits
 
-The names in the pictures link to nothing yet; use the cards below. Dimensions are drawn in orange.
+Dimensions are drawn in orange. Under each picture, and on a phone instead of it, the same parts come as a list whose names link to the cards.
 
 <!-- variables:anatomy -->
 
@@ -39,13 +39,13 @@ The names in the pictures link to nothing yet; use the cards below. Dimensions a
 
 ## Each variable
 
-Every card shows the default on the left and the variable turned up on the right. The pictures come from Chrome. Filter by part:
+Every card shows the default on the left and the variable turned up on the right. Variables of the closed field are live selects, so they follow your light or dark mode; the open list is shown in pictures from Chrome. Search by name or by what you want, or filter by part:
 
 <!-- variables:filter -->
 
 ## Start here
 
-Ten variables: brand, text, borders and size. Most designs need nothing else.
+Eleven variables: brand, text, borders, size and the list background. Most designs need nothing else.
 
 <!-- variables:cards:1 -->
 
@@ -57,7 +57,7 @@ Seven variables for how roomy the field is and for the arrow.
 
 ## When you need it
 
-The other 31: states, your own arrow, and every detail of the open list.
+The other 30: states, your own arrow, and every detail of the open list.
 
 <!-- variables:cards:3 -->
 

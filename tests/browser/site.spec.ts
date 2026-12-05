@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { type Locator, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { test as base, expect, project, routeSite } from './fixtures.ts'
@@ -215,29 +215,20 @@ test('appearance switch sets the colour scheme of the page', async ({ page, prob
   expect(problems).toEqual([])
 })
 
-test('playground: the CSS output lists only the changed tokens', async ({ page, problems }) => {
+test('playground: every variable has a field and the CSS output lists only the changed ones', async ({ page, problems }) => {
   test.skip(!desktop(), 'one interaction test')
+  const names: string[] = JSON.parse(readFileSync('site/docs/variables.json', 'utf8')).variables.map((v: { name: string }) => v.name)
   await visit(page, 'playground.html')
   const main = page.getByRole('main')
+  const field = (name: string) => main.locator(`input[data-var="${name}"]`)
+  expect(await main.locator('input[data-var]').evaluateAll(els => els.map(el => el.getAttribute('data-var')).sort())).toEqual([...names].sort())
   const blocks = main.locator('pre code')
   const before = await blocks.allTextContents()
   const tokens = (text: string) => [...new Set([...text.matchAll(/(--sqs-[a-z-]+)\s*:/g)].map(m => m[1]))].sort()
   const radius = () => main.locator('select.sqs').evaluateAll(els => els.map(el => getComputedStyle(el).borderTopLeftRadius).join())
-
-  const set = (input: Locator, value: string) => input.evaluate((el: HTMLInputElement, v) => {
-    el.value = v
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-    el.dispatchEvent(new Event('change', { bubbles: true }))
-  }, value)
-  const corner = main.getByLabel(/radius|corner/i).and(page.locator('input[type="range"]')).first()
-  const start = await corner.inputValue()
-  const other = await corner.evaluate((el: HTMLInputElement) => {
-    const step = Number(el.step) || 1
-    return String(Number(el.value) + step <= Number(el.max) ? Number(el.value) + step : Number(el.value) - step)
-  })
   const radiusBefore = await radius()
 
-  await set(corner, other)
+  await field('--sqs-radius').fill('14px')
   const after = await blocks.allTextContents()
   const changed = after.map((t, i) => t !== before[i] ? i : -1).filter(i => i >= 0)
   expect(changed, 'exactly one code block reacts').toHaveLength(1)
@@ -246,11 +237,11 @@ test('playground: the CSS output lists only the changed tokens', async ({ page, 
   expect(tokens(await output.textContent() ?? '')).toEqual(['--sqs-radius'])
   expect(await radius(), 'preview follows').not.toBe(radiusBefore)
 
-  await set(main.getByLabel(/accent/i).and(page.locator('input[type="color"]')).first(), '#c0ffee')
+  await field('--sqs-accent').fill('#c0ffee')
   expect(tokens(await output.textContent() ?? '')).toEqual(['--sqs-accent', '--sqs-radius'])
 
-  await set(corner, start)
-  expect(tokens(await output.textContent() ?? ''), 'back to the default drops the token').toEqual(['--sqs-accent'])
+  await field('--sqs-radius').fill('')
+  expect(tokens(await output.textContent() ?? ''), 'an empty field drops the variable').toEqual(['--sqs-accent'])
 
   await main.getByRole('button', { name: /reset/i }).click()
   expect(tokens(await output.textContent() ?? '')).toEqual([])

@@ -115,14 +115,15 @@ Right to left and `sqs-arrow-start` keep working, because they only change the h
 - An image file keeps its own colors. It does not follow `--sqs-arrow-color` or dark mode, so check its contrast against the field in both: at least 3:1.
 - `none` hides the arrow. An invalid value, such as a color, shows no arrow either.
 
-To follow `--sqs-arrow-color` and dark mode, draw the arrow with gradients instead. The value is resolved where you set `--sqs-arrow-image`, so set it on the select or on the same element as `--sqs-arrow-color`. The recipes below use the same soft edge as the standard arrow: the line fades over about one device pixel instead of stopping hard, which keeps it smooth on every screen.
+To follow `--sqs-arrow-color` and dark mode, draw the arrow with gradients instead. The gradient reads the color where you write it, so the recipes set `--sqs-arrow-color` themselves, on the same element, and that line is the one place to change the color. Do not copy the default color into the gradient: it would no longer follow `--sqs-muted`. The recipes below use the same soft edge as the standard arrow: the line fades over about one device pixel instead of stopping hard, which keeps it smooth on every screen.
 
 A filled triangle:
 
 ```css
 .sqs {
   --sqs-arrow-width: .5em;
-  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 90deg, #0000 0);
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
+  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color) 90deg, #0000 0);
 }
 ```
 
@@ -131,12 +132,12 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 ```css
 .sqs {
   --sqs-arrow-width: .5em;
-  --line: var(--sqs-arrow-color, light-dark(#596370, #a3adb8));
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
   --sqs-arrow-image:
-    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
-    linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
-    linear-gradient(-45deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
+    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-45deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
   background-position:
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em),
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em);
@@ -152,10 +153,10 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 
 ```css
 .sqs {
-  --line: var(--sqs-arrow-color, light-dark(#596370, #a3adb8));
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
   --sqs-arrow-image-open:
-    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--line) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
+    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
 }
 ```
 
@@ -173,7 +174,7 @@ The width is rounded to an even number of pixels, here 10px; an SVG with a `view
 
 ## No bold for the checked option
 
-The checked option is bold in the open list. A rule of your own turns that off. Keep the background and the checkmark, so the checked option still stands out:
+The checked option is bold in the open list. A rule of your own turns that off, in Chrome and Edge with `base-select` only; the fallback script does not read it. Keep the background and the checkmark, so the checked option still stands out:
 
 ```css
 .sqs option:checked { font-weight: normal; }

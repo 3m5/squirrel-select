@@ -11,7 +11,8 @@
       font-size: var(--_sqs-font-size);
       line-height: 1.25;
       color: var(--_sqs-text);
-      border: var(--_sqs-border-width) solid var(--_sqs-border);
+      border: solid var(--_sqs-border-color);
+      border-width: var(--_sqs-border-width);
       transition: border-color var(--_sqs-duration);
     }
 
@@ -19,7 +20,7 @@
     .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) {
       min-block-size: var(--_sqs-height);
       padding-block: var(--_sqs-pad-block);
-      padding-inline: var(--_sqs-pad-inline) calc(var(--_sqs-arrow-inset) + 2 * var(--_sqs-chev) + var(--_sqs-gap));
+      padding-inline: var(--_sqs-pad-inline) var(--_sqs-pad-arrow);
       background-color: var(--_sqs-bg);
       border-radius: var(--_sqs-radius);
       white-space: nowrap;
@@ -37,7 +38,7 @@
     }
 
     .sqs.sqs-arrow-start:not(:where([multiple], [size]:not([size="0"], [size="1"]))) {
-      padding-inline: calc(var(--_sqs-arrow-inset) + 2 * var(--_sqs-chev) + var(--_sqs-gap)) var(--_sqs-pad-inline);
+      padding-inline: var(--_sqs-pad-arrow) var(--_sqs-pad-inline);
       background-position: left var(--_sqs-arrow-inset) center;
     }
 
@@ -48,18 +49,22 @@
     /* for native lists that take their colors from the page; Firefox's open list ignores them */
     .sqs option,
     .sqs optgroup {
-      color: var(--_sqs-text);
-      background-color: var(--_sqs-surface);
+      color: var(--_sqs-option-text);
+      background-color: var(--_sqs-list-bg);
+    }
+
+    .sqs option:checked {
+      color: var(--_sqs-option-text-selected);
     }
 
     .sqs option:disabled,
     .sqs:disabled option {
-      color: var(--_sqs-muted);
+      color: var(--_sqs-text-disabled);
     }
 
     /* state order: invalid beats open beats hover; disabled beats all, so it comes last */
     .sqs:hover {
-      border-color: var(--_sqs-border-hover);
+      border-color: var(--_sqs-border-color-hover);
     }
 
     .sqs:focus-visible {
@@ -68,34 +73,36 @@
     }
 
     .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):has(option[value=""]:checked) {
-      color: var(--_sqs-muted);
+      color: var(--_sqs-placeholder);
     }
 
     .sqs:user-invalid,
     .sqs[aria-invalid="true"] {
       border-color: var(--_sqs-invalid);
-      box-shadow: inset 0 0 0 1px var(--_sqs-invalid);
+      box-shadow: var(--_sqs-invalid-ring) var(--_sqs-invalid);
     }
 
     .sqs:disabled {
       cursor: not-allowed;
-      color: var(--_sqs-muted);
-      background-color: color-mix(in oklab, var(--_sqs-text) 6%, var(--_sqs-bg));
-      border-color: color-mix(in oklab, var(--_sqs-border) 55%, var(--_sqs-bg));
+      color: var(--_sqs-text-disabled);
+      background-color: var(--_sqs-bg-disabled);
+      border-color: var(--_sqs-border-color-disabled);
       box-shadow: none;
     }
 
     /* list boxes keep the native behaviour in every engine: no base-select, no arrow, no placeholder rules */
     .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) {
-      max-block-size: var(--_sqs-list-max);
-      padding: .25em;
-      background-color: var(--_sqs-surface);
-      border-radius: var(--_sqs-radius-panel);
+      max-block-size: var(--_sqs-list-max-height);
+      padding: var(--_sqs-list-padding);
+      background-color: var(--_sqs-list-bg);
+      border-color: var(--_sqs-list-border-color);
+      border-width: var(--_sqs-list-border-width);
+      border-radius: var(--_sqs-list-radius);
     }
 
     .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) option {
-      padding: var(--_sqs-option-pad) .5em;
-      border-radius: var(--_sqs-radius-option);
+      padding: var(--_sqs-option-pad-block) var(--_sqs-option-pad-inline);
+      border-radius: var(--_sqs-option-radius);
       white-space: normal;
       background-color: transparent;
     }
@@ -122,15 +129,15 @@
     /* with focus the browser paints its own highlight, which must stay; in forced colors the system colours win */
     @media (forced-colors: none) {
       .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) option:hover:not(:disabled, :checked) {
-        background-color: var(--_sqs-hover);
+        background-color: var(--_sqs-option-bg-hover);
       }
 
       .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])):not(:focus) option:checked {
-        background: linear-gradient(var(--_sqs-accent) 0 0) 0 / 3px no-repeat var(--_sqs-selected);
+        background: linear-gradient(var(--_sqs-accent) 0 0) 0 / 3px no-repeat var(--_sqs-option-bg-selected);
       }
 
       .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])):not(:focus) option:checked:hover {
-        background-color: var(--_sqs-selected-strong);
+        background-color: var(--_sqs-option-bg-selected-hover);
       }
 
       .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])):not(:focus) option:checked:dir(rtl) {
@@ -148,7 +155,7 @@
 
       /* option boxes ignore min-block-size in native lists, so the rows grow through padding */
       .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) option {
-        padding-block: max(var(--_sqs-option-pad), calc((44px - 1.25em) / 2));
+        padding-block: max(var(--_sqs-option-pad-block), calc((44px - 1.25em) / 2));
       }
     }
 

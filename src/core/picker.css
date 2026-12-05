@@ -32,33 +32,36 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):open:not(:user-invalid, [aria-invalid="true"]) {
-        border-color: var(--_sqs-accent);
+        border-color: var(--_sqs-border-color-open);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):open {
-        background-image: var(--sqs-arrow-image-open, var(--_sqs-chevron));
+        background-image: var(--_sqs-chevron-open);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"])))::picker(select) {
         box-sizing: border-box;
-        margin-block: .25em;
-        padding: .25em;
-        max-block-size: min(var(--_sqs-list-max), 100dvh - 1rem);
-        max-inline-size: min(calc(100vw - 1rem), max(anchor-size(self-inline), 24em));
+        margin-block: var(--_sqs-list-offset);
+        padding: var(--_sqs-list-padding);
+        max-block-size: min(var(--_sqs-list-max-height), 100dvh - 1rem);
+        min-inline-size: min(100vw - 1rem, max(anchor-size(self-inline), var(--_sqs-list-min-width)));
+        max-inline-size: min(100vw - 1rem, max(anchor-size(self-inline), var(--_sqs-list-max-width)));
         font: inherit;
-        color: var(--_sqs-text);
-        background-color: var(--_sqs-surface);
-        border: var(--_sqs-border-width) solid var(--_sqs-border);
-        border-radius: var(--_sqs-radius-panel);
-        box-shadow: var(--_sqs-shadow);
+        color: var(--_sqs-option-text);
+        background-color: var(--_sqs-list-bg);
+        border: solid var(--_sqs-list-border-color);
+        border-width: var(--_sqs-list-border-width);
+        border-radius: var(--_sqs-list-radius);
+        box-shadow: var(--_sqs-list-shadow);
         overflow: auto;
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option {
         gap: var(--_sqs-gap);
-        min-block-size: 2em;
-        padding: var(--_sqs-option-pad) .5em;
-        border-radius: var(--_sqs-radius-option);
+        box-sizing: border-box;
+        min-block-size: var(--_sqs-option-height);
+        padding: var(--_sqs-option-pad-block) var(--_sqs-option-pad-inline);
+        border-radius: var(--_sqs-option-radius);
         white-space: normal;
         overflow-wrap: anywhere;
         background-color: transparent;
@@ -66,19 +69,19 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:checked {
-        background-color: var(--_sqs-selected);
+        background-color: var(--_sqs-option-bg-selected);
         font-weight: 600;
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:hover:not(:disabled, :checked),
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:focus-visible:not(:checked) {
-        background-color: var(--_sqs-hover);
+        background-color: var(--_sqs-option-bg-hover);
       }
 
       /* muted text on the strong tone would drop below 4.5:1 */
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:checked:is(:hover, :focus-visible) {
-        background-color: var(--_sqs-selected-strong);
-        color: var(--_sqs-text);
+        background-color: var(--_sqs-option-bg-selected-hover);
+        color: var(--_sqs-option-text-selected);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:checked:is(:hover, :focus-visible) .sqs-hint {
@@ -86,7 +89,7 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:focus-visible {
-        outline: 2px solid var(--_sqs-accent);
+        outline: var(--_sqs-focus-ring);
         outline-offset: -2px;
       }
 
@@ -95,16 +98,17 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option[value=""] {
-        color: var(--_sqs-muted);
+        color: var(--_sqs-placeholder);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option::checkmark {
         content: "";
         flex: none;
-        inline-size: .875em;
-        block-size: .875em;
-        background-color: var(--_sqs-accent);
-        mask: var(--_sqs-check) center / contain no-repeat;
+        inline-size: var(--_sqs-checkmark-size);
+        block-size: var(--_sqs-checkmark-size);
+        margin-inline-end: min(0px, var(--_sqs-checkmark-size) * 99 - var(--_sqs-gap));
+        background-color: var(--_sqs-checkmark-color);
+        mask: var(--_sqs-checkmark-image) center / contain no-repeat;
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) optgroup {
@@ -121,7 +125,7 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) optgroup > option {
-        color: var(--_sqs-text);
+        color: var(--_sqs-option-text);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) optgroup > option:checked {
@@ -136,7 +140,7 @@
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) hr {
         margin-block: .25em 0;
         border: 0;
-        border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border) 40%, transparent);
+        border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border-color) 40%, transparent);
       }
 
       /* rich content: icon, text, hint; the hint is hidden in the closed field */

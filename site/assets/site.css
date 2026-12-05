@@ -82,10 +82,10 @@
 .controls,
 .preview-bar {
   --sqs-bg: light-dark(#fff, #1b1650);
-  --sqs-surface: light-dark(#fff, #231d6e);
+  --sqs-list-bg: light-dark(#fff, #231d6e);
   --sqs-text: light-dark(#15123d, #fff);
   --sqs-muted: light-dark(#4a4775, #b8b4ec);
-  --sqs-border: light-dark(#7d7aa8, #7c7ff5);
+  --sqs-border-color: light-dark(#7d7aa8, #7c7ff5);
   --sqs-accent: light-dark(#2340ff, #1fd3ff);
 }
 

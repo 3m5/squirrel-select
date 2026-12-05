@@ -46,24 +46,24 @@
   .fall pre { overflow: auto; white-space: pre-wrap; }
   .error { margin: .375rem 0 0; font-size: .8125rem; color: light-dark(#b3261e, #ff9b91); }
   .narrow { inline-size: 7rem; }
-  .filterbar { --sqs-bg: light-dark(#eef0f3, #262b32); --sqs-border: light-dark(#4d5965, #a5b1bc); }
+  .filterbar { --sqs-bg: light-dark(#eef0f3, #262b32); --sqs-border-color: light-dark(#4d5965, #a5b1bc); }
   .look-moss {
     --sqs-text: light-dark(#18241c, #e2ece4); --sqs-muted: light-dark(#4f6054, #a9baad);
-    --sqs-bg: light-dark(#fbfdfb, #151d18); --sqs-surface: light-dark(#fff, #1d2820);
-    --sqs-border: light-dark(#6d7e72, #7a8a7e); --sqs-accent: light-dark(#2e6a3b, #8fd19e);
+    --sqs-bg: light-dark(#fbfdfb, #151d18); --sqs-list-bg: light-dark(#fff, #1d2820);
+    --sqs-border-color: light-dark(#6d7e72, #7a8a7e); --sqs-accent: light-dark(#2e6a3b, #8fd19e);
     --sqs-radius: .75rem; --sqs-padding-inline: 1em;
   }
   .look-steel {
     --sqs-text: light-dark(#111820, #e6ebf0); --sqs-muted: light-dark(#4d5965, #a5b1bc);
-    --sqs-bg: light-dark(#fff, #12171c); --sqs-surface: light-dark(#fff, #1a2127);
-    --sqs-border: light-dark(#5f6b76, #808b95); --sqs-accent: light-dark(#0b5b78, #7cc7e8);
+    --sqs-bg: light-dark(#fff, #12171c); --sqs-list-bg: light-dark(#fff, #1a2127);
+    --sqs-border-color: light-dark(#5f6b76, #808b95); --sqs-accent: light-dark(#0b5b78, #7cc7e8);
     --sqs-radius: 2px; --sqs-font-size: .875rem; --sqs-padding-block: .375em;
-    --sqs-shadow: 0 2px 6px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 60%));
+    --sqs-list-shadow: 0 2px 6px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 60%));
   }
   .look-coral {
     --sqs-text: light-dark(#2a1a16, #f3e6e2); --sqs-muted: light-dark(#6b524c, #c4aca5);
-    --sqs-bg: light-dark(#fff8f5, #221917); --sqs-surface: light-dark(#fff, #2c211e);
-    --sqs-border: light-dark(#9b766d, #94776f); --sqs-accent: light-dark(#ad3624, #ff9e8a);
+    --sqs-bg: light-dark(#fff8f5, #221917); --sqs-list-bg: light-dark(#fff, #2c211e);
+    --sqs-border-color: light-dark(#9b766d, #94776f); --sqs-accent: light-dark(#ad3624, #ff9e8a);
     --sqs-invalid: light-dark(#8f1d5c, #ff8fc8);
     --sqs-radius: 999px; --sqs-border-width: 2px; --sqs-font-size: 1.0625rem;
   }
@@ -263,13 +263,13 @@
 
 <figure class="fall" id="fall-theme">
   <figcaption><label for="s-theme">Own theme on the element</label></figcaption>
-  <select class="sqs" id="s-theme" style="--sqs-accent: light-dark(#a3165a, #ff8cc6); --sqs-border: light-dark(#a3165a, #ff8cc6); --sqs-radius: 999px">
+  <select class="sqs" id="s-theme" style="--sqs-accent: light-dark(#a3165a, #ff8cc6); --sqs-border-color: light-dark(#a3165a, #ff8cc6); --sqs-radius: 999px">
     <option>Red squirrel</option>
     <option selected>Grey squirrel</option>
     <option>Hazel dormouse</option>
     <option>Edible dormouse</option>
   </select>
-  <details><summary>Code</summary><pre><code>&lt;select class="sqs" id="s-theme" style="--sqs-accent: light-dark(#a3165a, #ff8cc6); --sqs-border: light-dark(#a3165a, #ff8cc6); --sqs-radius: 999px"&gt;
+  <details><summary>Code</summary><pre><code>&lt;select class="sqs" id="s-theme" style="--sqs-accent: light-dark(#a3165a, #ff8cc6); --sqs-border-color: light-dark(#a3165a, #ff8cc6); --sqs-radius: 999px"&gt;
   &lt;option&gt;Red squirrel&lt;/option&gt;
   &lt;option selected&gt;Grey squirrel&lt;/option&gt;
   &lt;option&gt;Hazel dormouse&lt;/option&gt;
@@ -572,14 +572,14 @@
 </figure>
 
 <figure class="fall" id="fall-arrow-size">
-  <figcaption><label for="s-arrow-size">Custom arrow size, --sqs-arrow-size: 1em</label></figcaption>
-  <select class="sqs" id="s-arrow-size" style="--sqs-arrow-size: 1em">
+  <figcaption><label for="s-arrow-size">Custom arrow size, --sqs-arrow-width: 1em</label></figcaption>
+  <select class="sqs" id="s-arrow-size" style="--sqs-arrow-width: 1em">
     <option selected>Red squirrel</option>
     <option>Grey squirrel</option>
     <option>Hazel dormouse</option>
     <option>Edible dormouse</option>
   </select>
-  <details><summary>Code</summary><pre><code>&lt;select class="sqs" id="s-arrow-size" style="--sqs-arrow-size: 1em"&gt;
+  <details><summary>Code</summary><pre><code>&lt;select class="sqs" id="s-arrow-size" style="--sqs-arrow-width: 1em"&gt;
   &lt;option selected&gt;Red squirrel&lt;/option&gt;
   &lt;option&gt;Grey squirrel&lt;/option&gt;
   &lt;option&gt;Hazel dormouse&lt;/option&gt;

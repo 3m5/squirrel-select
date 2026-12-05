@@ -68,15 +68,15 @@ The 0.x variables never took effect, but if you copied them into your own CSS:
 
 | 0.x | 1.0 |
 |---|---|
-| `--sqs-dropdown-bg` | `--sqs-bg` (field) or `--sqs-surface` (list) |
+| `--sqs-dropdown-bg` | `--sqs-bg` (field) or `--sqs-list-bg` (list) |
 | `--sqs-dropdown-text-color` | `--sqs-text` |
-| `--sqs-dropdown-border-color` | `--sqs-border` |
+| `--sqs-dropdown-border-color` | `--sqs-border-color` |
 | `--sqs-dropdown-font-size` | `--sqs-font-size`, which also sets the overall size |
-| `--sqs-dropdown-highlight-color` | `--sqs-hover` for the list; `--sqs-accent` for focus and checkmark |
+| `--sqs-dropdown-highlight-color` | `--sqs-option-bg-hover` for the list; `--sqs-accent` for focus and checkmark |
 | `--sqs-dropdown-options-max-height` | `--sqs-list-max-height` |
 | `--sqs-dropdown-trigger-height` | `--sqs-height` |
 | `--sqs-dropdown-option-padding` | `--sqs-option-padding-block` for top and bottom |
-| `--sqs-dropdown-icon-path`, `--sqs-dropdown-icon-open-path` | `--sqs-arrow-image` for another shape, `--sqs-arrow-image-open` while the list is open (only with `base-select`), `--sqs-arrow` for the color, see [Theming](theming.html). |
+| `--sqs-dropdown-icon-path`, `--sqs-dropdown-icon-open-path` | `--sqs-arrow-image` for another shape, `--sqs-arrow-image-open` while the list is open (only with `base-select`), `--sqs-arrow-color` for the color, see [Theming](theming.html). |
 
 ## What looks and behaves different
 

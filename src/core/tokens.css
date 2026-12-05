@@ -4,52 +4,78 @@
     :where(.sqs, .sqs-search) {
       --_sqs-text: var(--sqs-text, light-dark(#1c2024, #e4e7eb));
       --_sqs-muted: var(--sqs-muted, light-dark(#596370, #a3adb8));
-      --_sqs-bg: var(--sqs-bg, light-dark(#fff, #1b1f24));
-      --_sqs-surface: var(--sqs-surface, light-dark(#fff, #252b32));
-      --_sqs-border: var(--sqs-border, light-dark(#7d8691, #77818c));
       --_sqs-accent: var(--sqs-accent, light-dark(#2754c5, #8fb1ff));
       --_sqs-invalid: var(--sqs-invalid, light-dark(#b3261e, #ff9b91));
-      --_sqs-arrow: var(--sqs-arrow, var(--_sqs-muted));
-      --_sqs-hover: var(--sqs-hover, color-mix(in oklab, var(--_sqs-text) 8%, var(--_sqs-surface)));
-      --_sqs-selected: var(--sqs-selected, color-mix(in oklab, var(--_sqs-accent) 14%, var(--_sqs-surface)));
-      --_sqs-mark: var(--sqs-mark, color-mix(in oklab, var(--_sqs-accent) 28%, transparent));
-      --_sqs-selected-strong: color-mix(in oklab, var(--_sqs-accent) 24%, var(--_sqs-surface));
-      --_sqs-border-hover: var(--sqs-border-hover, color-mix(in oklab, var(--_sqs-border), var(--_sqs-text) 45%));
-      --_sqs-font-size: var(--sqs-font-size, 1rem);
-      --_sqs-radius: var(--sqs-radius, .375rem);
+      --_sqs-border-color: var(--sqs-border-color, light-dark(#7d8691, #77818c));
+      --_sqs-bg: var(--sqs-bg, light-dark(#fff, #1b1f24));
+      --_sqs-placeholder: var(--sqs-placeholder-text, var(--_sqs-muted));
+      --_sqs-border-color-hover: var(--sqs-border-color-hover, color-mix(in oklab, var(--_sqs-border-color), var(--_sqs-text) 45%));
+      --_sqs-border-color-open: var(--sqs-border-color-open, var(--_sqs-accent));
+      --_sqs-text-disabled: var(--sqs-text-disabled, var(--_sqs-muted));
+      --_sqs-bg-disabled: var(--sqs-bg-disabled, color-mix(in oklab, var(--_sqs-text) 6%, var(--_sqs-bg)));
+      --_sqs-border-color-disabled: var(--sqs-border-color-disabled, color-mix(in oklab, var(--_sqs-border-color) 55%, var(--_sqs-bg)));
+      --_sqs-invalid-ring: var(--sqs-invalid-ring, inset 0 0 0 1px);
+      --_sqs-arrow: var(--sqs-arrow-color, var(--_sqs-muted));
 
-      /* a pill-shaped field must not turn the list into a pill */
-      --_sqs-radius-panel: var(--sqs-list-radius, min(var(--_sqs-radius), .75em));
-      --_sqs-radius-option: max(0px, calc(var(--_sqs-radius-panel) - .25em));
+      /* the open list reads these too, so they must stay outside the base-select block */
+      --_sqs-list-bg: var(--sqs-list-bg, light-dark(#fff, #252b32));
+      --_sqs-list-border-color: var(--sqs-list-border-color, var(--_sqs-border-color));
+      --_sqs-option-text: var(--sqs-option-text, var(--_sqs-text));
+      --_sqs-option-text-selected: var(--sqs-option-text-selected, var(--_sqs-option-text));
+      --_sqs-option-bg-hover: var(--sqs-option-bg-hover, color-mix(in oklab, var(--_sqs-option-text) 8%, var(--_sqs-list-bg)));
+      --_sqs-option-bg-selected: var(--sqs-option-bg-selected, color-mix(in oklab, var(--_sqs-accent) 14%, var(--_sqs-list-bg)));
+      --_sqs-option-bg-selected-hover: color-mix(in oklab, var(--_sqs-option-bg-selected), var(--_sqs-accent) 12%);
+      --_sqs-checkmark-color: var(--sqs-checkmark-color, var(--_sqs-accent));
+      --_sqs-font-size: var(--sqs-font-size, 1rem);
+      --_sqs-radius: var(--sqs-radius, .375em);
       --_sqs-border-width: var(--sqs-border-width, 1px);
 
       /* 24px is the WCAG minimum target size */
       --_sqs-height: max(var(--sqs-height, 2.5em), 24px);
-      --_sqs-option-pad: var(--sqs-option-padding-block, .375em);
       --_sqs-pad-block: var(--sqs-padding-block, .5em);
       --_sqs-pad-inline: var(--sqs-padding-inline, .75em);
       --_sqs-gap: var(--sqs-gap, .5em);
-      --_sqs-shadow: var(--sqs-shadow, 0 .5rem 1.5rem -.25rem light-dark(rgb(20 28 38 / 18%), rgb(0 0 0 / 55%)));
       --_sqs-focus-ring: var(--sqs-focus-ring, 2px solid var(--_sqs-accent));
       --_sqs-focus-offset: var(--sqs-focus-offset, 2px);
-      --_sqs-list-max: var(--sqs-list-max-height, 20em);
-      --_sqs-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 8.5 6.5 11.75l6.25-7.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      --_sqs-chev: calc(var(--sqs-arrow-size, .625em) / 2);
+
+      /* a pill-shaped field must not turn the list into a pill */
+      --_sqs-list-radius: var(--sqs-list-radius, min(var(--_sqs-radius), .75em));
+      --_sqs-list-border-width: var(--sqs-list-border-width, var(--_sqs-border-width));
+      --_sqs-list-padding: var(--sqs-list-padding, .25em);
+      --_sqs-list-offset: var(--sqs-list-offset, .25em);
+      --_sqs-list-min-width: var(--sqs-list-min-width, 0px);
+      --_sqs-list-max-width: var(--sqs-list-max-width, 24em);
+      --_sqs-list-max-height: var(--sqs-list-max-height, 20em);
+      --_sqs-list-shadow: var(--sqs-list-shadow, 0 .5rem 1.5rem -.25rem light-dark(rgb(20 28 38 / 18%), rgb(0 0 0 / 55%)));
+
+      /* option corners stay concentric with the list */
+      --_sqs-option-radius: var(--sqs-option-radius, max(0px, var(--_sqs-list-radius) - var(--_sqs-list-padding)));
+      --_sqs-option-height: var(--sqs-option-height, 2em);
+      --_sqs-option-pad-block: var(--sqs-option-padding-block, .375em);
+      --_sqs-option-pad-inline: var(--sqs-option-padding-inline, .5em);
+      --_sqs-checkmark-size: var(--sqs-checkmark-size, .875em);
+      --_sqs-checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.25 8.5 6.5 11.75l6.25-7.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      --_sqs-chev: calc(var(--sqs-arrow-width, .625em) / 2);
       --_sqs-arrow-h: var(--sqs-arrow-height, var(--_sqs-chev));
       --_sqs-arrow-inset: var(--sqs-arrow-inset, var(--_sqs-pad-inline));
 
-      /* two gradients instead of an image, so the arrow follows --sqs-arrow and dark mode in every rendering path;
-         both fill a box twice as wide as high, each line runs from a top corner to the middle of the bottom edge */
+      /* room for the arrow at the end; an arrow width of 0px gives it back, so the end padding equals the start */
+      --_sqs-pad-arrow: calc(var(--_sqs-pad-inline) + min(var(--_sqs-arrow-inset) + 2 * var(--_sqs-chev) + var(--_sqs-gap) - var(--_sqs-pad-inline), 999 * var(--_sqs-chev)));
+
+      /* two gradients instead of an image, so the arrow follows --sqs-arrow-color and dark mode in every rendering path;
+         both fill a box twice as wide as high, each line runs from a top corner to the middle of the bottom edge;
+         the zero term drops the arrow instead of stretching it across the field when the width has no unit */
       --_sqs-chevron: var(--sqs-arrow-image,
-        linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px), var(--_sqs-arrow) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+        linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px + 0 * var(--_sqs-chev)), var(--_sqs-arrow) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
         linear-gradient(-45deg, #0000 calc(100% / 3 - 1.05px), var(--_sqs-arrow) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)));
+      --_sqs-chevron-open: var(--sqs-arrow-image-open, var(--_sqs-chevron));
       --_sqs-duration: 120ms;
     }
 
     /* the arrow lines drift apart on fractional pixels; Chromium has round() only from 125, after light-dark() */
     @supports (width: round(1px, 1px)) {
       :where(.sqs, .sqs-search) {
-        --_sqs-chev: round(calc(var(--sqs-arrow-size, .625em) / 2), 1px);
+        --_sqs-chev: round(calc(var(--sqs-arrow-width, .625em) / 2), 1px);
       }
     }
 

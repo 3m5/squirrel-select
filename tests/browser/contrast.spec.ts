@@ -2,10 +2,10 @@ import { test, expect, gotoStates, project } from './fixtures.ts'
 
 // WCAG 1.4.3 (4.5:1 text) and 1.4.11 (3:1 borders, arrow, focus); "page" is the page background of the fixture
 const pairs: [string, string, number][] = [
-  ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text', 'hover', 4.5], ['text', 'selected', 4.5], ['text', 'selected-strong', 4.5],
-  ['muted', 'bg', 4.5], ['muted', 'surface', 4.5], ['muted', 'selected', 4.5], ['muted', 'hover', 4.5],
-  ['border', 'bg', 3], ['border', 'page', 3], ['arrow', 'bg', 3], ['accent', 'bg', 3], ['accent', 'page', 3],
-  ['accent', 'surface', 3], ['accent', 'hover', 3], ['accent', 'selected', 3], ['accent', 'selected-strong', 3],
+  ['text', 'bg', 4.5], ['text', 'list-bg', 4.5], ['text', 'option-bg-hover', 4.5], ['text', 'option-bg-selected', 4.5], ['text', 'option-bg-selected-hover', 4.5],
+  ['muted', 'bg', 4.5], ['muted', 'list-bg', 4.5], ['muted', 'option-bg-selected', 4.5], ['muted', 'option-bg-hover', 4.5],
+  ['border-color', 'bg', 3], ['border-color', 'page', 3], ['arrow', 'bg', 3], ['accent', 'bg', 3], ['accent', 'page', 3],
+  ['accent', 'list-bg', 3], ['accent', 'option-bg-hover', 3], ['accent', 'option-bg-selected', 3], ['accent', 'option-bg-selected-hover', 3],
   ['invalid', 'bg', 3], ['invalid', 'page', 3],
 ]
 const tokens = [...new Set(pairs.flatMap(([fg, bg]) => [fg, bg]))].filter(t => t !== 'page')

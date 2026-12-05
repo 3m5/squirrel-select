@@ -12,7 +12,7 @@
 
 **Keep the select. Change the look.**
 
-SquirrelSelect is a stylesheet for the native `<select>`. One class, no JavaScript, under 3 kB gzipped, no dependencies. Keyboard, screen readers, autofill and form validation stay with the browser, because it is still the real `<select>`.
+SquirrelSelect is a stylesheet for the native `<select>`. One class, under 3 kB of CSS gzipped, no dependencies. The stylesheet needs no JavaScript; an optional script gives Firefox the same open list. Keyboard, screen readers, autofill and form validation stay with the browser, because it is still the real `<select>`.
 
 ![The same select in Chrome (field and list styled), Firefox (field styled, list from the system) and the Safari engine with touch emulation (field styled, native picker), in light and dark mode](.github/readme-hero.png)
 
@@ -40,21 +40,23 @@ Make it yours with CSS variables, on any parent element:
 
 ## What it is not
 
-- **Not pixel-identical everywhere.** Chrome, Edge and Safari 27+ on desktop get a fully styled list. In Firefox, and in Safari and Chrome without `base-select`, the field follows your design, but the open list comes from the browser or operating system. Browsers older than Chrome 123, Firefox 120 and Safari 17.5 get the browser's default select.
+- **Not pixel-identical everywhere.** Chrome, Edge and Safari 27+ on desktop get a fully styled list. In Firefox, and in Safari and Chrome without `base-select`, the field follows your design, and the open list comes from the browser or operating system, unless you add the optional script for a mouse (see below). Browsers older than Chrome 123, Firefox 120 and Safari 17.5 get the browser's default select.
 - **Not a custom list on phones.** The field follows your design, but choosing an option opens the native iOS or Android picker. That is on purpose.
 - **Not a component.** No init call, no wrapper, no React or Vue package. If your template can write `<select class="sqs">`, it works.
-- **No search.** The core stays CSS only. An optional search module is planned.
+- **No search.** The stylesheet stays CSS only. An optional search module is planned.
 
 ## How it works
 
 | Where | Closed field | Open list |
 |---|---|---|
 | Chrome and Edge 135+, Safari 27+ on desktop, with mouse or trackpad | styled | styled |
-| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | from the browser or system |
+| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | from the browser or system, or styled with the optional script and a mouse |
 | Touch devices (phones, tablets without mouse or trackpad) | styled, at least 16px text and 44px high | native picker |
 | Older browsers (Chrome < 123, Firefox < 120, Safari < 17.5) | browser default | browser default |
 
 List boxes, selects with `multiple` or a `size` greater than 1, are styled in every browser as well: box, rows and checked options. Choosing and focus stay the browser's own.
+
+The optional script is one more line and shows the styled list in those browsers when someone clicks with the mouse. Touch, keyboard and screen readers keep the native list. It costs about 0.4 kB for everyone and about 3 kB more where it is needed. Details and limits: [Fallback script](https://3m5.github.io/squirrel-select/docs/fallback.html).
 
 The goal is the same CSS variables, not the same pixels. Screenshots from our test runs and the reasons behind each path: [How it works](https://3m5.github.io/squirrel-select/docs/how-it-works.html).
 
@@ -84,7 +86,7 @@ Compute the hash from the pinned URL:
 curl -s https://cdn.jsdelivr.net/npm/@3m5-de/squirrel-select@1.0.0/dist/squirrel-select.css | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
-Or host `dist/squirrel-select.css` yourself. The file is minified and has a source map. There is one path per file and no JavaScript entry point.
+Or host `dist/squirrel-select.css` yourself. The file is minified and has a source map. There is one path per file. The stylesheet has no JavaScript entry point; the optional script is the separate path `@3m5-de/squirrel-select/fallback`.
 
 ## Customize
 
@@ -93,7 +95,7 @@ All styles live in the cascade layer `squirrel`, so your own CSS outside a layer
 | Variable | Default (light / dark) | Used for |
 |---|---|---|
 | `--sqs-accent` | `#2754c5` / `#8fb1ff` | focus ring, checkmark, selection in list boxes |
-| `--sqs-radius` | `.375rem` | corners |
+| `--sqs-radius` | `.375em` | corners |
 | `--sqs-font-size` | `1rem` | text size and overall size |
 | `--sqs-border-color` | `#7d8691` / `#77818c` | border |
 | `--sqs-bg` | `#fff` / `#1b1f24` | field background |
@@ -113,7 +115,7 @@ SquirrelSelect only changes how the select looks; the browser keeps doing the re
 
 ## Browser support and versioning
 
-Every browser gets a working native select. Each change is tested in current Chromium, WebKit and Firefox. By hand, before every minor release: a short checklist on a real Android device with TalkBack, and keyboard with zoom in Chrome, Edge and Firefox. iPhone is not tested on a real device; the automated tests run the Safari engine with touch emulation. Patch releases get a short smoke test. The public API is the class `sqs`, the classes `sqs-icon`, `sqs-hint` and `sqs-arrow-start`, the documented CSS variables, the layer name `squirrel` and the file path; changing any of them needs a major version. Details: [Browser support](https://3m5.github.io/squirrel-select/docs/browser-support.html).
+Every browser gets a working native select. Each change is tested in current Chromium, WebKit and Firefox. By hand, before every minor release: a short checklist on a real Android device with TalkBack, and keyboard with zoom in Chrome, Edge and Firefox. iPhone is not tested on a real device; the automated tests run the Safari engine with touch emulation. Patch releases get a short smoke test. The public API is the class `sqs`, the classes `sqs-icon`, `sqs-hint` and `sqs-arrow-start`, the documented CSS variables, the layer name `squirrel` and the file paths of the stylesheet and of the optional script (`./fallback`); changing any of them needs a major version. Details: [Browser support](https://3m5.github.io/squirrel-select/docs/browser-support.html).
 
 ## Migrating from 0.x
 

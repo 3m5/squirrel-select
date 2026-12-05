@@ -2416,3 +2416,9 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 .anatomy .a-group { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
 .anatomy .a-arrow, .anatomy .a-check { fill: none; stroke: #596370; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .anatomy .a-check { stroke: #2754c5; stroke-width: 2.5; }
+
+.docs picture img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}

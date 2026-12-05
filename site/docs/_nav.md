@@ -13,6 +13,7 @@
   - [Laravel Blade](frameworks/laravel-blade.html)
 - Guides
   - [Theming](theming.html)
+  - [Fallback script for Firefox](fallback.html)
   - [Icons and hints in options](icons-and-hints.html)
   - [Troubleshooting](troubleshooting.html)
   - [Migrating from 0.x](migrating.html)

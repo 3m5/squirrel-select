@@ -6,6 +6,7 @@ import { Marked } from 'marked'
 
 const out = '_site'
 const shots = 'tests/browser/screenshots.spec.ts-snapshots'
+const fallbackShots = 'tests/browser/fallback.spec.ts-snapshots'
 const docsNav = 'site/docs/_nav.md'
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 /** @type {string} */
@@ -89,8 +90,8 @@ function pngSize(file) {
 /** @param {string} html */
 function withImageSizes(html) {
   return html.replace(/<img\b[^>]*\bsrc="[^"]*assets\/ci\/([^"]+\.png)"[^>]*>/g, (tag, name) => {
-    const file = join(shots, name)
-    if (!existsSync(file)) return tag
+    const file = [shots, fallbackShots].map(dir => join(dir, name)).find(existsSync)
+    if (!file) return tag
     const { width, height } = pngSize(file)
     return tag.replace(/\s(width|height)="[^"]*"/g, '').replace(/^<img/, `<img width="${width}" height="${height}"`)
   })
@@ -302,6 +303,7 @@ export function buildSite() {
   rmSync(out, { recursive: true, force: true })
   cpSync('dist', join(out, 'dist'), { recursive: true })
   cpSync(shots, join(out, 'assets/ci'), { recursive: true })
+  cpSync(fallbackShots, join(out, 'assets/ci'), { recursive: true })
 
   /** @type {string[]} */
   const pages = []

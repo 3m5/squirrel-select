@@ -1,7 +1,7 @@
 <title>SquirrelSelect – style the native select with one CSS file</title>
-<meta name="description" content="One stylesheet and one class style the native &lt;select&gt;. No JavaScript, under 3 kB. Keyboard, screen readers, autofill and validation stay with the browser.">
+<meta name="description" content="One stylesheet and one class style the native &lt;select&gt;. Under 3 kB, no JavaScript needed. Keyboard, screen readers, autofill and validation stay native.">
 <meta name="og-title" content="Keep the select. Change the look.">
-<meta name="og-description" content="A stylesheet for the native &lt;select&gt;. One class, no JavaScript, under 3 kB, tested in Chromium, Firefox and WebKit on every change.">
+<meta name="og-description" content="A stylesheet for the native &lt;select&gt;. One class, under 3 kB, no JavaScript needed, an optional script for Firefox, tested in Chromium, Firefox and WebKit on every change.">
 
 <main id="main" class="home">
   <section class="hero" aria-labelledby="title">
@@ -11,7 +11,7 @@
         <h1 id="title"><span>Keep the select.</span> <span>Change the look.</span></h1>
         <p class="lead">Add one class to a native <code>&lt;select&gt;</code> and it takes your colors, corners and spacing. Keyboard, screen readers, autofill and form validation stay with the browser.</p>
         <ul class="facts">
-          <li><strong>0 kB</strong> <span>JavaScript</span></li>
+          <li><a href="docs/fallback.html"><strong>0 kB</strong> <span>JavaScript needed</span></a></li>
           <li><a href="docs/browser-support.html#file-size"><strong>Under 3 kB</strong> <span>CSS, gzipped</span></a></li>
           <li><strong>0</strong> <span>dependencies</span></li>
           <li><a href="accessibility.html#automated"><strong>3 engines</strong> <span>tested on every change</span></a></li>
@@ -54,7 +54,7 @@
           </ul>
           </div>
         </div>
-        <figcaption><strong class="shot-path" hidden></strong> The open list in Chrome, Edge and Safari 27+ with a mouse or trackpad, from our test run. Firefox and phones show the system list next to your styled field.</figcaption>
+        <figcaption><strong class="shot-path" hidden></strong> The open list in Chrome, Edge and Safari 27+ with a mouse or trackpad, from our test run. Firefox shows the same list with one optional script line, and phones show the native picker next to your styled field.</figcaption>
       </figure>
     </div>
   </section>
@@ -167,7 +167,7 @@
         <li data-path="fallback">
           <div class="schema" aria-hidden="true"><i class="field-ours"></i><i class="list-system"><b></b><b></b><b></b></i></div>
           <h3>Field styled <span class="yours" hidden>Your browser</span></h3>
-          <p>Your field; the system draws the open list.</p>
+          <p>Your field. The browser draws the open list, or Firefox and others show the styled list with one optional script line and a mouse.</p>
           <p class="where">Firefox on the desktop, older Chrome, Edge and Safari</p>
         </li>
         <li data-path="touch">
@@ -179,7 +179,7 @@
       </ul>
       <div class="paths-foot">
         <p class="legend"><span class="ours">styled by SquirrelSelect</span><span class="system">drawn by the system</span></p>
-        <p class="hint">List boxes (<code>multiple</code>, <code>size</code>) are styled in every browser. Details and versions: <a href="docs/browser-support.html">Browser support</a>.</p>
+        <p class="hint">The <a href="docs/fallback.html">optional script</a> costs about 0.4 kB for everyone and about 3 kB where it is needed. List boxes (<code>multiple</code>, <code>size</code>) are styled in every browser. Details and versions: <a href="docs/browser-support.html">Browser support</a>.</p>
       </div>
     </div>
   </section>

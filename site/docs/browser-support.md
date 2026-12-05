@@ -7,7 +7,7 @@ Every browser gets a working native select. How far the styling goes depends on 
 | Where | What you get |
 |---|---|
 | Chrome and Edge 135+, Safari 27+ on desktop, with mouse or trackpad | **Fully styled:** closed field and open list |
-| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | **Field styled.** The open list comes from the browser or operating system |
+| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | **Field styled.** The open list comes from the browser or operating system, or is styled too with the [optional script](fallback.html) and a mouse |
 | Touch devices (phones, tablets without mouse or trackpad) | **Native picker:** field styled, at least 16px text and 44px high. Choosing opens the iOS or Android picker, on purpose |
 | List boxes (`multiple`, `size` greater than 1), every browser above | **List box styled:** box, rows and checked options; in Safari the box and group labels. Choosing and focus stay the browser's |
 | Older browsers (Chrome before 123, Firefox before 120, Safari before 17.5) | The browser's default select, fully usable |
@@ -20,11 +20,12 @@ With forced colors, such as Windows contrast themes, every browser shows the nat
 
 ## File size
 
-The stylesheet is 2,952 bytes with gzip and 2,647 bytes with Brotli (version 1.0.0, measured on December 5, 2026, with `npm run size`). A size budget in our test run fails any change that makes it larger than 2,960 bytes with gzip. There is no JavaScript file.
+The stylesheet is 2,952 bytes with gzip and 2,647 bytes with Brotli (version 1.0.0, measured on December 5, 2026, with `npm run size`). A size budget in our test run fails any change that makes it larger than 2,960 bytes with gzip. The optional script for Firefox is two files with gzip: a loader of 379 bytes that every visitor gets, and the list, 3,061 bytes with its styles, that only browsers without `base-select` and with a mouse load. Their budgets are 410 and 3,300 bytes. The stylesheet itself needs no JavaScript.
 
 ## How we test
 
 - **Automated, on every change:** the current stable Chromium, WebKit and Firefox, including touch emulation, screenshots of every state, and automated accessibility checks with axe.
+- **Fallback script:** the same checks in Chromium, Firefox and WebKit, including that browsers with `base-select` load nothing but the loader. The list is compared with the one in Chrome, option by option, to within half a pixel.
 - **Preview, every week:** Firefox with `base-select` switched on, so we see how the full styling will look there. The same run warns us as soon as Firefox Nightly turns it on.
 - **By hand, before every minor release:** a short checklist on a real Android device with TalkBack, and keyboard only with zoom at 200% and 400% in Chrome, Edge and Firefox. iPhone is not tested on a real device; the automated tests run the Safari engine with touch emulation. Patch releases get a short smoke test.
 
@@ -39,7 +40,7 @@ We follow semantic versioning. The public API is:
 - the class `sqs`, the classes `sqs-icon` and `sqs-hint` for icons and hints in options, and the class `sqs-arrow-start`,
 - every CSS variable listed in [CSS variables](variables.html),
 - the cascade layer name `squirrel`,
-- the file path `@3m5-de/squirrel-select/squirrel-select.css`.
+- the file paths `@3m5-de/squirrel-select/squirrel-select.css` and `@3m5-de/squirrel-select/fallback`, the optional script. It has no options and no functions; what it does is described in [Fallback script](fallback.html).
 
 Removing or renaming any of these, or dropping one of the paths above, needs a new major version.
 

@@ -17,9 +17,9 @@ Use the classes `sqs-icon` and `sqs-hint` inside the option, and add `<selectedc
 
 ## What people see where
 
-- **In the open list** (Chrome, Edge, Safari 27+ with a mouse or trackpad): icon, text and hint.
+- **In the open list** (Chrome, Edge, Safari 27+ with a mouse or trackpad, and with the [optional script](fallback.html) in Firefox and others with a mouse): icon, text and hint.
 - **In the closed field:** icon and text. The hint is hidden visually, and screen readers still read it, like with the native select.
-- **In Firefox, on phones and in forced colors:** the text only, here "Germany EUR".
+- **In Firefox without the script, on phones and in forced colors:** the text only, here "Germany EUR".
 
 Icons and hints work in the open list only, not in list boxes.
 

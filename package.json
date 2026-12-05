@@ -39,6 +39,8 @@
     "site": "npm run build && node scripts/site.mjs",
     "lint": "eslint src scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
     "docs:anatomy": "node scripts/anatomy.mjs",
+    "docs:fallback-shot": "npm run build && node scripts/fallback-shot.mjs",
+    "docs:fallback-shot:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/fallback-shot.mjs",
     "docs:shots": "npm run build && node scripts/variable-shots.mjs",
     "docs:shots:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/variable-shots.mjs",
     "typecheck": "tsc --noEmit",

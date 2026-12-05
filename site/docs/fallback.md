@@ -5,11 +5,11 @@ An optional script styles the open list in Firefox and other browsers without `b
 The script loads only where the browser has anchor positioning and popovers. It reacts to a mouse click, and the keyboard opens the system list. Tested: Firefox on Linux. Built for, not yet tested: Chrome and Edge 125 to 134, Safari 26, Firefox on Windows and macOS. Not loaded, so the system list stays: Chrome and Edge 123 to 124, Safari 17.5 to 25, Firefox before 147. Without the script, the stylesheet is complete and those browsers show their own list.
 
 <picture>
-<source srcset="../assets/ci/fallback-country-dark-firefox-linux.png" media="(prefers-color-scheme: dark)" width="346" height="321">
-<img src="../assets/ci/fallback-country-light-firefox-linux.png" alt="Firefox with the script: the open list is styled like in Chrome, with groups, a checkmark and a dimmed disabled option" decoding="async">
+<source srcset="../assets/fallback-country-dark.png" media="(prefers-color-scheme: dark)" width="290" height="327">
+<img src="../assets/fallback-country-light.png" width="290" height="327" alt="Firefox with the script: the open list is styled like in Chrome, with groups, a checkmark and a dimmed disabled option" decoding="async">
 </picture>
 
-The open list in Firefox with the script, from our test run. It uses the same [CSS variables](variables.html) as the list in Chrome. Without the script, Firefox shows its system list.
+The open list in Firefox with the script, taken in Firefox with `npm run docs:fallback-shot:docker`. It uses the same [CSS variables](variables.html) as the list in Chrome. Without the script, Firefox shows its system list.
 
 ## Add it
 

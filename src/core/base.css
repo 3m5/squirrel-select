@@ -72,7 +72,7 @@
       outline-offset: var(--_sqs-focus-offset);
     }
 
-    .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):has(option[value=""]:checked) {
+    .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):enabled:has(option[value=""]:checked) {
       color: var(--_sqs-placeholder);
     }
 

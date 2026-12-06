@@ -82,7 +82,11 @@ test('state order: border and error ring', async ({ page }) => {
   await insert(page, `
     <select class="sqs" id="t-rest" aria-label="rest"><option>One</option><option>Two</option></select>
     <select class="sqs" id="t-invalid" aria-label="invalid" aria-invalid="true"><option>One</option><option>Two</option></select>
-    <select class="sqs" id="t-disabled" aria-label="disabled" aria-invalid="true" disabled><option>One</option></select>`)
+    <select class="sqs" id="t-disabled" aria-label="disabled" aria-invalid="true" disabled><option>One</option></select>
+    <select class="sqs" id="t-empty" aria-label="empty" disabled style="--sqs-placeholder-text: rgb(6, 6, 6); --sqs-text-disabled: rgb(7, 7, 7)">
+      <option value="">Choose</option><option>One</option></select>
+    <form id="t-form"><select class="sqs" id="t-user" aria-label="required" required><option value="">Choose</option><option>One</option></select>
+      <button>Send</button></form>`)
   const rest = page.locator('#t-rest'), invalid = page.locator('#t-invalid'), disabled = page.locator('#t-disabled')
   const red = await resolve(invalid, 'invalid')
   const hover = async (el: Locator, want: { border: string, ring: RegExp }) => {
@@ -100,6 +104,15 @@ test('state order: border and error ring', async ({ page }) => {
   await hover(rest, { border: await resolve(rest, 'border-color-hover'), ring: /^none$/ })
   await hover(invalid, { border: red, ring: new RegExp(red.replace(/[()]/g, '\\$&')) })
   await hover(disabled, { border: await resolve(disabled, 'border-color-disabled'), ring: /^none$/ })
+  expect(await page.locator('#t-empty').evaluate(el => getComputedStyle(el).color)).toBe('rgb(7, 7, 7)')
+
+  // :user-invalid only starts after a try to send the form
+  const user = page.locator('#t-user')
+  expect((await look(user)).ring).toBe('none')
+  await page.locator('#t-form button').click()
+  await expect.poll(() => look(user).then(l => l.border)).toBe(red)
+  expect((await look(user)).ring).toContain(red)
+  await hover(user, { border: red, ring: new RegExp(red.replace(/[()]/g, '\\$&')) })
 
   if (!isBaseSelect()) return
   await openPicker(page, rest)
@@ -109,6 +122,9 @@ test('state order: border and error ring', async ({ page }) => {
   await page.keyboard.press('Escape')
   await openPicker(page, invalid)
   await expect.poll(() => look(invalid).then(l => l.border)).toBe(red)
+  await page.keyboard.press('Escape')
+  await openPicker(page, user)
+  await expect.poll(() => look(user).then(l => l.border)).toBe(red)
   await page.keyboard.press('Escape')
 })
 

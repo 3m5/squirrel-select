@@ -19,7 +19,7 @@ Nothing changes until you upgrade on purpose: `^0.1.5` in your `package.json` do
    - SquirrelSelect()
    ```
 
-   A leftover import fails loudly at build time ("not exported"), because 1.0 has no JavaScript entry point.
+   A leftover import fails loudly at build time ("not exported"), because 1.0 has no JavaScript API. The only script is the optional `@3m5-de/squirrel-select/fallback`, which you import for its effect.
 
 2. **Add the stylesheet** once, globally:
 
@@ -80,7 +80,7 @@ The 0.x variables never took effect, but if you copied them into your own CSS:
 
 ## What looks and behaves different
 
-- **Firefox on desktop:** the closed field matches your design. The open list comes from the browser. 0.x drew its own list everywhere.
+- **Firefox on desktop:** the closed field matches your design. The open list comes from the browser. 0.x drew its own list everywhere. To get a styled list there again, add the [optional script](fallback.html).
 - **Touch devices:** the closed field matches your design. Choosing opens the native iOS or Android picker. 0.x showed its own list.
 - **Multiple choice:** 0.x turned a `<select multiple>` into a dropdown with a single choice. In 1.0 it stays a real list where people can choose several options, styled in every browser.
 - **Keyboard:** now the browser's own behavior. Type-to-select works with any letter, including umlauts and accents. 0.x only matched a to z.
@@ -98,3 +98,28 @@ await expect(price.locator('option:checked')).toHaveText('1.234,50 €')
 ```
 
 Option texts formatted with `Intl`, such as prices and numbers, contain non-breaking spaces (U+00A0 or U+202F). Before version 1.60, Playwright compares `selectOption({ label })` exactly, so a label typed with a normal space is not found. `toHaveText` treats all spaces alike.
+
+## From a 1.0 release candidate
+
+Version 1.0.0-rc.3 and earlier used other names for eight variables. Rename them; nothing else changes in how you set them. The [check on the variables page](variables.html#check-your-variables) finds old names in your CSS.
+
+| rc.3 | 1.0 |
+|---|---|
+| `--sqs-border` | `--sqs-border-color` |
+| `--sqs-border-hover` | `--sqs-border-color-hover` |
+| `--sqs-surface` | `--sqs-list-bg` |
+| `--sqs-hover` | `--sqs-option-bg-hover` |
+| `--sqs-selected` | `--sqs-option-bg-selected` |
+| `--sqs-shadow` | `--sqs-list-shadow` |
+| `--sqs-arrow` | `--sqs-arrow-color` |
+| `--sqs-arrow-size` | `--sqs-arrow-width` |
+| `--sqs-mark` | removed, it had no effect |
+
+Nineteen variables are new, among them the borders, width, padding and offset of the open list, the text and background of options, the checkmark, and the colors of the hover, open and disabled states. If you wrote your own rules for these, try the variable first, see [CSS variables](variables.html#i-want-to).
+
+What looks different:
+
+- A field with an error stays red under the mouse and while its list is open.
+- A disabled field with `aria-invalid="true"` no longer shows the red ring.
+- The corners scale with `--sqs-font-size`: the default is `.375em`, not `.375rem`. At the default size nothing changes.
+- The focus ring of options in the open list follows `--sqs-focus-ring`.

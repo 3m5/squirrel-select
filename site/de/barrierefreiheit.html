@@ -61,7 +61,7 @@
     <ol class="notes">
       <li>Firefox behält in einem Auswahlfeld mit <code>&lt;selectedcontent&gt;</code> einen leeren internen Knopf, zeigt ihn aber nicht an. axe lässt ihn dort aus. Ob ein Screenreader ihn ansagt, ist noch nicht geprüft.</li>
       <li>Die Farben werden einmal in Chromium gemessen. Sie ergeben in jeder Engine dieselben Werte. Gemessen für die Standardfarben und drei Beispielthemen, jeweils hell und dunkel.</li>
-      <li>Firefox auf dem Desktop, Smartphones und Tablets zeigen die Liste des Browsers oder Systems. Wir gestalten sie nicht, Fokus, Größe und Tastatur kommen vom Browser.</li>
+      <li>Firefox auf dem Desktop, Smartphones und Tablets zeigen die Liste des Browsers oder Systems. Wir gestalten sie nicht, Fokus, Größe und Tastatur kommen vom Browser. Ein optionales Skript kann die Liste in Firefox bei einem Mausklick gestaltet anzeigen; es ist nicht mit Hilfstechnik geprüft, behalten Sie die Liste des Browsers, wo es darauf ankommt.</li>
       <li>Nur Chromium und Firefox können den Kontrastmodus emulieren. Die echten Kontrastdesigns von Windows sind nicht geprüft.</li>
       <li>In WebKit behalten gewählte Optionen in Listenfeldern die graue Hervorhebung des Browsers, und die Zeilenhöhe bestimmt der Browser (etwa 21 px bei 16 px Schrift). Beides lässt sich per CSS nicht ändern. Playwright kann Optionen in einer WebKit-Liste nicht anklicken, darum läuft die Mausprüfung nur in Chromium und Firefox.</li>
     </ol>
@@ -111,7 +111,7 @@
   <section aria-labelledby="grenzen">
     <h2 id="grenzen">Bekannte Einschränkungen</h2>
     <ul>
-      <li>In Firefox auf dem Desktop und in älteren Browsern erscheint die aufgeklappte Liste im Systemstil. Sie ist vollständig zugänglich, entspricht aber optisch nicht dem übrigen Design.</li>
+      <li>In Firefox auf dem Desktop und in älteren Browsern erscheint die aufgeklappte Liste im Systemstil. Sie ist vollständig zugänglich, entspricht aber optisch nicht dem übrigen Design. Ein optionales Skript gestaltet sie für Mausnutzer; es ist noch nicht mit Hilfstechnik geprüft.</li>
       <li>Auf Smartphones und Tablets öffnet sich bewusst die Auswahl des Betriebssystems.</li>
       <li>Im Kontrastmodus von Windows erscheint bewusst das Auswahlfeld des Browsers in den Farben, die der Nutzer gewählt hat.</li>
       <li>In Safari behalten gewählte Optionen in Listenfeldern die Systemhervorhebung, die Zeilenhöhe bestimmt der Browser. In Firefox und Safari werden lange Optionstexte in Listenfeldern abgeschnitten.</li>
@@ -133,7 +133,7 @@
         <p><strong>Ergebnis:</strong> Bei bestimmungsgemäßer Verwendung erzeugt SquirrelSelect keine bekannten Verstöße gegen WCAG 2.2 AA. Bestimmungsgemäß heißt: Jedes Auswahlfeld hat eine sichtbare Beschriftung (<code>&lt;label&gt;</code>), jede Option enthält Text, Fehlermeldungen stellt die einbindende Seite als Text bereit, und wer die Farbvariablen ändert, hält die dokumentierten Kontrastwerte in hellem und dunklem Farbschema ein.</p>
         <p><strong>Bekannte Einschränkungen:</strong></p>
         <ul>
-          <li>In Firefox auf dem Desktop und in älteren Browsern erscheint die aufgeklappte Liste im Systemstil. Sie ist vollständig zugänglich, entspricht aber optisch nicht dem übrigen Design.</li>
+          <li>In Firefox auf dem Desktop und in älteren Browsern erscheint die aufgeklappte Liste im Systemstil. Sie ist vollständig zugänglich, entspricht aber optisch nicht dem übrigen Design. Ein optionales Skript gestaltet sie für Mausnutzer; es ist noch nicht mit Hilfstechnik geprüft.</li>
           <li>Auf Smartphones und Tablets wird bewusst die Auswahl des Betriebssystems verwendet.</li>
           <li>Im Kontrastmodus von Windows erscheint bewusst das Auswahlfeld des Browsers in den vom Nutzer gewählten Farben.</li>
           <li>In Safari behalten gewählte Optionen in Listenfeldern die Systemhervorhebung, die Zeilenhöhe bestimmt der Browser. In Firefox und Safari werden lange Optionstexte in Listenfeldern abgeschnitten.</li>

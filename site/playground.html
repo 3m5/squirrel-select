@@ -1,9 +1,9 @@
 <title>Playground – SquirrelSelect</title>
-<meta name="description" content="Try SquirrelSelect’s CSS variables with sliders and color pickers, check the contrast in light and dark, and copy the CSS.">
+<meta name="description" content="Try all 48 SquirrelSelect CSS variables, check the contrast in light and dark, and copy the CSS with only the values you changed.">
 
 <main id="main">
   <h1>Playground</h1>
-  <p>Move a slider, look at the result, copy the CSS. The output lists only the CSS variables you changed. The preview is neutral on purpose, like a page without its own style.</p>
+  <p>Type a value for any of the 48 CSS variables, look at the result, copy the CSS. An empty field keeps the default. The output lists only the variables you changed. The preview is neutral on purpose, like a page without its own style.</p>
   <noscript><p><strong>The playground needs JavaScript.</strong> The preview below shows the default look. Every CSS variable is listed in <a href="docs/variables.html">CSS variables</a>.</p></noscript>
 
   <div class="pg">
@@ -46,6 +46,21 @@
         </select>
       </div>
       <div class="field">
+        <label for="p-listbox">List box: shows the list and option variables</label>
+        <select class="sqs" id="p-listbox" size="5">
+          <optgroup label="Tree squirrels"><option>Red squirrel</option><option selected>Grey squirrel</option><option disabled>Caucasian squirrel</option></optgroup>
+          <optgroup label="Dormice"><option>Hazel dormouse</option><option>Edible dormouse</option></optgroup>
+        </select>
+      </div>
+      <div class="field needs-js">
+        <span class="label">Try a state</span>
+        <div class="row">
+          <button class="button" type="button" id="open-list" aria-describedby="open-list-hint">Open the list of “With groups”</button>
+          <button class="button" type="button" id="focus-field">Focus “Species”</button>
+        </div>
+        <p class="hint" id="open-list-hint">The open list closes when you use a control. Hover a field to see its hover border.</p>
+      </div>
+      <div class="field">
         <label for="p-disabled">Disabled</label>
         <select class="sqs" id="p-disabled" disabled><option>Cannot be changed</option></select>
       </div>
@@ -63,24 +78,8 @@
           </select>
         </div>
       </fieldset>
-      <fieldset>
-        <legend class="eyebrow">Colors</legend>
-        <p class="hint">For the preview in <strong id="color-mode">Light</strong>. Switch the preview to <span id="color-other">Dark</span> to set those colors.</p>
-        <div class="row"><label for="c-accent">Accent</label><input type="color" id="c-accent" data-color="accent"><code>--sqs-accent</code></div>
-        <div class="row"><label for="c-text">Text</label><input type="color" id="c-text" data-color="text"><code>--sqs-text</code></div>
-        <div class="row"><label for="c-bg">Field</label><input type="color" id="c-bg" data-color="bg"><code>--sqs-bg</code></div>
-        <div class="row"><label for="c-surface">List</label><input type="color" id="c-surface" data-color="surface"><code>--sqs-list-bg</code></div>
-        <div class="row"><label for="c-border">Border</label><input type="color" id="c-border" data-color="border"><code>--sqs-border-color</code></div>
-      </fieldset>
-      <fieldset>
-        <legend class="eyebrow">Shape and size</legend>
-        <div class="row"><label for="n-radius">Corner radius</label><output for="n-radius"></output><input type="range" id="n-radius" data-size="radius"></div>
-        <div class="row"><label for="n-border-width">Border width</label><output for="n-border-width"></output><input type="range" id="n-border-width" data-size="borderWidth"></div>
-        <div class="row"><label for="n-font-size">Font size</label><output for="n-font-size"></output><input type="range" id="n-font-size" data-size="fontSize"></div>
-        <div class="row"><label for="n-pad-block">Padding top and bottom</label><output for="n-pad-block"></output><input type="range" id="n-pad-block" data-size="padBlock"></div>
-        <div class="row"><label for="n-pad-inline">Padding at the sides</label><output for="n-pad-inline"></output><input type="range" id="n-pad-inline" data-size="padInline"></div>
-      </fieldset>
-      <div><button class="button" type="button" id="reset">Reset everything</button></div>
+      <!-- variables:playground -->
+      <div class="row"><button class="button" type="button" id="reset">Reset everything</button><output id="changed" aria-live="off"></output></div>
     </form>
 
     <div class="output needs-js">

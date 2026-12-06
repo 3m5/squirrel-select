@@ -1,6 +1,6 @@
 # Quickstart
 
-Load one stylesheet, add `class="sqs"` to your selects, done. No JavaScript, no init call, no wrapper.
+Load one stylesheet, add `class="sqs"` to your selects, done. No init call, no wrapper, no JavaScript needed. One optional line adds the styled list in Firefox.
 
 ## 1. Load the stylesheet
 
@@ -57,6 +57,16 @@ For dark mode, declare it on your page. The stylesheet follows your page and nev
 ```css
 :root { color-scheme: light dark; }
 ```
+
+## 4. Optional: the styled list in Firefox
+
+Without more, Firefox shows its own list under your styled field. One more line gives Firefox the same open list as Chrome when someone clicks with the mouse. Chrome and Edge 125 to 134 and Safari 26 are built for, but not yet tested:
+
+```js
+import '@3m5-de/squirrel-select/fallback'
+```
+
+It costs about 0.4 kB for everyone and about 3 kB more where it is needed. The stylesheet works the same without it. See [Fallback script for Firefox](fallback.html) for the CDN line and the limits.
 
 ## Three rules for accessible selects
 

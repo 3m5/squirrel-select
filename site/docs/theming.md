@@ -2,7 +2,7 @@
 
 Change the look with CSS variables, or with your own rules. Both work without `!important`, because the whole stylesheet lives in the cascade layer `squirrel`.
 
-Every variable, with its default and where it takes effect, is listed in [CSS variables](variables.html).
+Every variable, with a picture, its default and where it works, is in [CSS variables](variables.html). Tasks such as "a line below the field" or "a list as wide as the field" are solved there under [I want to …](variables.html#i-want-to).
 
 ## Where to set variables
 
@@ -27,7 +27,7 @@ Without `color-scheme`, the select stays light, even if the operating system is 
 
 ## Sizes
 
-There are no size classes. Change `--sqs-font-size`, and height, spacing and arrow scale with it. Three steps that work well:
+There are no size classes. Change `--sqs-font-size`, and height, spacing, corners and arrow scale with it. Three steps that work well:
 
 | Step | `--sqs-font-size` | Text with a 16px root |
 |---|---|---|
@@ -45,9 +45,7 @@ On touch devices the text never gets smaller than 16px and the field never lower
 
 ## List boxes
 
-List boxes read fewer variables, listed in [CSS variables](variables.html#list-boxes). The arrow, height, padding and gap variables only apply to the field. Safari ignores colors and padding on options.
-
-`multiple` with `size="1"` stays native: it gets no styling, not even the 16px text on touch devices.
+List boxes read fewer variables, listed in [CSS variables](variables.html#list-boxes). `multiple` with `size="1"` stays native: it gets no styling, not even the 16px text on touch devices.
 
 ## Your own rules
 
@@ -59,20 +57,11 @@ Any rule outside a cascade layer beats the stylesheet, whatever its specificity:
 
 Keep two things: the focus outline, and the native look in forced colors. Do not remove `outline` on focus, and do not set `forced-color-adjust: none` on the select.
 
-Rules for the open list only work with `base-select`. Wrap them in `@supports` and never put them in a selector list with other selectors. Firefox does not know `::picker(select)` and would drop the whole rule. List boxes never use `base-select`, so these rules do not reach them.
+Rules for the open list only work with `base-select`, and in the fallback script they do not work at all. Whatever has a variable should use the variable. For the rest, wrap the rule in `@supports` and never put it in a selector list with other selectors. Firefox does not know `::picker(select)` and would drop the whole rule. List boxes never use `base-select`, so these rules do not reach them.
 
 ```css
 @supports (appearance: base-select) {
-  .sqs::picker(select) { border-width: 2px; }
-  .sqs option { padding: .5em .75em; }
-}
-```
-
-While the list is open, the border takes `--sqs-accent`. To keep the normal border color, set it for `:open` in a rule of its own inside the same block:
-
-```css
-@supports (appearance: base-select) {
-  .sqs:open { border-color: var(--sqs-border-color, light-dark(#7d8691, #77818c)); }
+  .sqs::picker(select) { scrollbar-width: thin; }
 }
 ```
 
@@ -80,7 +69,7 @@ While the list is open, the border takes `--sqs-accent`. To keep the normal bord
 
 The arrow is drawn with CSS gradients, so it follows `--sqs-arrow-color` and dark mode. In forced colors the native arrow takes over, always at the end.
 
-**Size.** `--sqs-arrow-width` sets the width; the height is half of it. Between `.5em` and `1em` works best. `--sqs-arrow-inset` sets the distance from the edge, by default the same as `--sqs-padding-inline`.
+**Size.** `--sqs-arrow-width` sets the width; the height is half of it. Between `.5em` and `1em` works best. `--sqs-arrow-inset` sets the distance from the edge, by default the same as `--sqs-padding-inline`. `--sqs-arrow-width: 0px` hides the arrow and gives its space back.
 
 **Space at the end.** The field keeps room for the arrow, so long text is cut off before it and never runs under it. The padding at the end is the sum of three values:
 
@@ -126,14 +115,15 @@ Right to left and `sqs-arrow-start` keep working, because they only change the h
 - An image file keeps its own colors. It does not follow `--sqs-arrow-color` or dark mode, so check its contrast against the field in both: at least 3:1.
 - `none` hides the arrow. An invalid value, such as a color, shows no arrow either.
 
-To follow `--sqs-arrow-color` and dark mode, draw the arrow with gradients instead and take the color from `var(--sqs-arrow-color, light-dark(#596370, #a3adb8))`. The value is resolved where you set `--sqs-arrow-image`, so set it on the select or on the same element as `--sqs-arrow-color`.
+To follow `--sqs-arrow-color` and dark mode, draw the arrow with gradients instead. The gradient reads the color where you write it, so the recipes set `--sqs-arrow-color` themselves, on the same element, and that line is the one place to change the color. Do not copy the default color into the gradient: it would no longer follow `--sqs-muted`. The recipes below use the same soft edge as the standard arrow: the line fades over about one device pixel instead of stopping hard, which keeps it smooth on every screen.
 
 A filled triangle:
 
 ```css
 .sqs {
   --sqs-arrow-width: .5em;
-  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 90deg, #0000 0);
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
+  --sqs-arrow-image: conic-gradient(from -45deg at 50% 100%, var(--sqs-arrow-color) 90deg, #0000 0);
 }
 ```
 
@@ -142,11 +132,12 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 ```css
 .sqs {
   --sqs-arrow-width: .5em;
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
   --sqs-arrow-image:
-    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-45deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
+    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(45deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-45deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
   background-position:
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% - .21875em),
     right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em), right var(--sqs-arrow-inset, var(--sqs-padding-inline, .75em)) top calc(50% + .21875em);
@@ -158,13 +149,14 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 }
 ```
 
-**Another arrow while open.** `--sqs-arrow-image-open` takes the same values, here a chevron pointing up. This needs `base-select`, so Firefox, touch devices and older browsers keep the closed arrow:
+**Another arrow while open.** `--sqs-arrow-image-open` takes the same values, here a chevron pointing up. This needs `base-select`, so touch devices and older browsers keep the closed arrow:
 
 ```css
 .sqs {
+  --sqs-arrow-color: light-dark(#596370, #a3adb8);
   --sqs-arrow-image-open:
-    linear-gradient(135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0),
-    linear-gradient(-135deg, #0000 calc(100% / 3 - .8px), var(--sqs-arrow-color, light-dark(#596370, #a3adb8)) 0 calc(100% / 3 + .8px), #0000 0);
+    linear-gradient(135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px)),
+    linear-gradient(-135deg, #0000 calc(100% / 3 - 1.05px), var(--sqs-arrow-color) calc(100% / 3 - .55px) calc(100% / 3 + .55px), #0000 calc(100% / 3 + 1.05px));
 }
 ```
 
@@ -180,52 +172,13 @@ Two chevrons, up and down. They need two positions, so this one also sets `backg
 
 The width is rounded to an even number of pixels, here 10px; an SVG with a `viewBox` stays centered in it. Keep the image lower than the field. The chevron and the recipes above are drawn for a box twice as wide as high and get distorted with another height.
 
-## More recipes
+## No bold for the checked option
 
-Each of these is your own rule outside a layer, so it wins without `!important`. `:not([multiple], [size])` limits a rule to the closed field and leaves lists alone.
-
-**Only a line below the field.**
+The checked option is bold in the open list. A rule of your own turns that off, in Chrome and Edge with `base-select` only; the fallback script does not read it. Keep the background and the checkmark, so the checked option still stands out:
 
 ```css
-.sqs:not([multiple], [size]) {
-  border-width: 0 0 var(--sqs-border-width, 1px);
-  border-radius: 0;
-}
-.sqs:not([multiple], [size]):is(:user-invalid, [aria-invalid="true"]) {
-  box-shadow: inset 0 -1px var(--sqs-invalid, light-dark(#b3261e, #ff9b91));
-}
+.sqs option:checked { font-weight: normal; }
 ```
-
-An error shows in a second way besides the color: the stylesheet adds an inner line of 1px. Without the second rule that line runs all around the field; with it, the bottom line gets twice as thick. In forced colors the line turns dashed instead. The open list keeps its border. On a colored background, set `--sqs-bg` to the background color too.
-
-**No checkmark and no bold for the checked option.**
-
-```css
-.sqs option:checked {
-  font-weight: normal;
-}
-@supports (appearance: base-select) {
-  .sqs option::checkmark {
-    display: none;
-  }
-}
-```
-
-The checked option keeps its background: `--sqs-option-bg-selected`, plus the bar in list boxes, and its own gray in Safari list boxes. That is then the only cue, so keep it clearly visible.
-
-**Different text in field and list.**
-
-```css
-.sqs {
-  --sqs-text: light-dark(#000, #fff);
-  line-height: 1.5;
-}
-.sqs:not([multiple], [size], :disabled, :has(option[value=""]:checked)) {
-  color: light-dark(#4a525c, #c4cbd3);
-}
-```
-
-`--sqs-text` colors the list. The field gets its own color only while it shows a real value, so the placeholder and a disabled field keep the muted color. A plain `color` on `.sqs` would override both. The options take over the `line-height`; set it on `.sqs option` to give them their own.
 
 ## Long text
 

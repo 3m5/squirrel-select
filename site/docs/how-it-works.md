@@ -7,14 +7,14 @@ SquirrelSelect styles the native `<select>`. The field follows your CSS variable
 | Where | Closed field | Open list |
 |---|---|---|
 | Chrome and Edge 135+, Safari 27+ on desktop, with mouse or trackpad | styled | styled: groups, checkmark, separators, dark mode |
-| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | drawn by the browser or operating system |
+| Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134 on desktop | styled | drawn by the browser or operating system; styled with the [optional script](fallback.html) and a mouse (script tested in Firefox) |
 | Touch devices (phones, tablets without mouse or trackpad) | styled, at least 16px text and 44px high | the native iOS or Android picker |
 
 The first path uses `appearance: base-select`, the browser feature that makes the native select fully stylable. We switch it on only for a mouse or trackpad. On touch devices it can replace the native picker with a web menu, and the native picker is the better choice there. All other browsers get `appearance: none`: the field matches your design, the list is the system's.
 
-There is no JavaScript copy of the list for Firefox. The open native list is drawn outside the page, so no CSS or script can reach it. Faking it would mean rebuilding the select from `<div>`s, with all the keyboard and screen reader work that comes with it. The goal is **the same variables, not the same pixels**.
+The stylesheet needs no JavaScript. In Firefox, the open native list is drawn outside the page, so no CSS can reach it. If you want it styled, an [optional script](fallback.html) shows a copy of the list on a mouse click, and only there. The real select stays the one you focus and type into, so keyboard, screen readers and touch keep the native list. The goal is **the same variables, not the same pixels**.
 
-These three paths are for the field and its open list. List boxes work differently, see below.
+With the [optional script](fallback.html), the second path gets a styled list too, on a mouse click. These three paths are for the field and its open list. List boxes work differently, see below.
 
 ## List boxes
 

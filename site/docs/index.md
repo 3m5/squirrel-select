@@ -27,7 +27,7 @@ That is the whole setup. Everything below is detail.
 
 - **[How it works](how-it-works.html)**
 
-  Why Firefox and phones show the system list, with screenshots from our tests.
+  Why Firefox and phones show the system list unless you add the optional script, with screenshots from our tests.
 
 ## Help
 

@@ -60,7 +60,7 @@
     <ol class="notes">
       <li>Firefox keeps an empty internal button inside a select that uses <code>&lt;selectedcontent&gt;</code>, but does not show it. axe skips it there. Whether a screen reader announces it is not tested yet.</li>
       <li>Colors are measured once in Chromium. They resolve to the same values in every engine. Measured for the default colors and three example themes, each in light and dark.</li>
-      <li>Firefox on the desktop, phones and tablets show the browser’s or system’s own list. We do not style it, so focus, size and keyboard come from the browser.</li>
+      <li>Firefox on the desktop, phones and tablets show the browser’s or system’s own list. We do not style it, so focus, size and keyboard come from the browser. An optional script can show a styled list in Firefox on a mouse click; it has not been tested with assistive technology, so keep the browser’s list where that matters.</li>
       <li>Only Chromium and Firefox can emulate the contrast mode. The real Windows contrast themes are not tested.</li>
       <li>In WebKit, chosen options in a list box keep the browser’s gray highlight, and the browser sets the row height (about 21px at 16px text). Neither can be changed with CSS. Playwright cannot click options in a WebKit list box, so the mouse check runs in Chromium and Firefox only.</li>
     </ol>
@@ -110,7 +110,7 @@
   <section aria-labelledby="limits">
     <h2 id="limits">Known limits</h2>
     <ul>
-      <li>In Firefox on the desktop and in older browsers, the open list uses the system style. It is fully accessible, but does not match the rest of the design.</li>
+      <li>In Firefox on the desktop and in older browsers, the open list uses the system style. It is fully accessible, but does not match the rest of the design. An optional script styles it for mouse users; it is not yet tested with assistive technology.</li>
       <li>On phones and tablets, the native picker opens on purpose.</li>
       <li>In the Windows contrast mode, the browser’s own select appears on purpose, in the colors the user chose.</li>
       <li>In Safari, selected options in a list box keep the system highlight, and the row height comes from the browser. In Firefox and Safari, long option text in a list box is cut off.</li>
@@ -132,7 +132,7 @@
         <p><strong>Result:</strong> Used as intended, SquirrelSelect causes no known violations of WCAG 2.2 AA. As intended means: every select has a visible label, every option contains text, the page provides error messages as text, and anyone who changes the color variables keeps the documented contrast values in light and dark mode.</p>
         <p><strong>Known limits:</strong></p>
         <ul>
-          <li>In Firefox on the desktop and in older browsers, the open list uses the system style. It is fully accessible, but does not match the rest of the design.</li>
+          <li>In Firefox on the desktop and in older browsers, the open list uses the system style. It is fully accessible, but does not match the rest of the design. An optional script styles it for mouse users; it is not yet tested with assistive technology.</li>
           <li>On phones and tablets, the native picker opens on purpose.</li>
           <li>In the Windows contrast mode, the browser’s own select appears on purpose, in the colors the user chose.</li>
           <li>In Safari, selected options in a list box keep the system highlight, and the row height comes from the browser. In Firefox and Safari, long option text in a list box is cut off.</li>

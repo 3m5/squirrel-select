@@ -1,7 +1,7 @@
 {
   "name": "@3m5-de/squirrel-select",
   "version": "1.0.0-rc.3",
-  "description": "A stylesheet for the native <select>. No JavaScript.",
+  "description": "A stylesheet for the native <select>. The stylesheet needs no JavaScript; an optional script shows the styled list in Firefox.",
   "keywords": [
     "select",
     "css",
@@ -38,6 +38,12 @@
     "build": "node scripts/build.mjs",
     "site": "npm run build && node scripts/site.mjs",
     "lint": "eslint src scripts tests site/assets playwright.config.ts eslint.config.mjs stylelint.config.mjs && stylelint \"src/**/*.css\" \"site/assets/*.css\"",
+    "docs:anatomy": "npm run build && node scripts/anatomy.mjs",
+    "docs:anatomy:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/anatomy.mjs",
+    "docs:fallback-shot": "npm run build && node scripts/fallback-shot.mjs",
+    "docs:fallback-shot:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/fallback-shot.mjs",
+    "docs:shots": "npm run build && node scripts/variable-shots.mjs",
+    "docs:shots:docker": "npm run build && docker run --rm --init --ipc=host -u \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(pwd):/work\" -w /work mcr.microsoft.com/playwright:v$(node -p \"require('./node_modules/@playwright/test/package.json').version\")-noble node scripts/variable-shots.mjs",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "pack:check": "node scripts/pack-check.mjs",

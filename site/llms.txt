@@ -1,6 +1,6 @@
 # SquirrelSelect
 
-> A stylesheet for the native HTML `<select>`. Add `class="sqs"` to a `<select>` and load one CSS file. No JavaScript, no wrapper component, no init call. Keyboard, screen readers, autofill and form validation stay with the browser.
+> A stylesheet for the native HTML `<select>`. Add `class="sqs"` to a `<select>` and load one CSS file. The stylesheet needs no JavaScript, no wrapper component, no init call; an optional script shows the styled open list in Firefox. Keyboard, screen readers, autofill and form validation stay with the browser.
 
 Key facts:
 

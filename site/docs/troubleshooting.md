@@ -103,7 +103,7 @@ Declare it on your page: `:root { color-scheme: light dark; }`. The stylesheet f
 
 ## Firefox looks different
 
-Expected. Firefox draws the open list itself, so it cannot be styled. The closed field matches. See [How it works](how-it-works.html).
+Expected. Firefox draws the open list itself, so no CSS can style it. The closed field matches. To get the styled list on a mouse click, add the [optional script](fallback.html). See also [How it works](how-it-works.html).
 
 ## On my phone the list looks native
 

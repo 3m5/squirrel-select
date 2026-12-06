@@ -200,82 +200,54 @@ menu?.addEventListener('keydown', event => {
   $('summary', menu).focus()
 })
 
-// Playground. Defaults are the library defaults.
+// Playground. One text field per variable, built from variables.json; an empty field leaves the default.
 const form = $('#playground')
 if (form) {
-  const COLORS = {
-    accent: { token: '--sqs-accent', light: '#2754c5', dark: '#8fb1ff' },
-    text: { token: '--sqs-text', light: '#1c2024', dark: '#e4e7eb' },
-    bg: { token: '--sqs-bg', light: '#ffffff', dark: '#1b1f24' },
-    surface: { token: '--sqs-list-bg', light: '#ffffff', dark: '#252b32' },
-    border: { token: '--sqs-border-color', light: '#7d8691', dark: '#77818c' },
-    muted: { token: '--sqs-muted', light: '#596370', dark: '#a3adb8' },
-    invalid: { token: '--sqs-invalid', light: '#b3261e', dark: '#ff9b91' },
-  }
-  const SIZES = {
-    radius: { token: '--sqs-radius', def: 6, unit: 'px', min: 0, max: 24, step: 1 },
-    borderWidth: { token: '--sqs-border-width', def: 1, unit: 'px', min: 0, max: 4, step: 1 },
-    fontSize: { token: '--sqs-font-size', def: 1, unit: 'rem', min: 0.75, max: 1.5, step: 0.0625 },
-    padBlock: { token: '--sqs-padding-block', def: 0.5, unit: 'em', min: 0.25, max: 1, step: 0.125 },
-    padInline: { token: '--sqs-padding-inline', def: 0.75, unit: 'em', min: 0.25, max: 1.5, step: 0.125 },
-  }
-  const both = hex => ({ light: hex, dark: hex })
+  const preview = $('#preview')
+  const inputs = $$('[data-var]', form)
   const PRESETS = {
     standard: {},
-    night: { colors: { accent: both('#1fd3ff'), text: both('#ffffff'), bg: both('#1b1650'), surface: both('#231d6e'), border: both('#7c7ff5'), muted: both('#b8b4ec'), invalid: both('#ff9b91') }, sizes: { radius: 2 } },
-    studio: { colors: { accent: both('#c2410c'), text: both('#2a2118'), bg: both('#fffaf2'), surface: both('#fffaf2'), border: both('#8a7a66'), muted: both('#6b5d4d'), invalid: both('#b3261e') }, sizes: { radius: 24 } },
-    compact: { sizes: { fontSize: 0.875, padBlock: 0.25, padInline: 0.5, radius: 4 } },
+    night: { '--sqs-accent': '#1fd3ff', '--sqs-text': '#ffffff', '--sqs-bg': '#1b1650', '--sqs-list-bg': '#231d6e', '--sqs-border-color': '#7c7ff5', '--sqs-muted': '#b8b4ec', '--sqs-invalid': '#ff9b91', '--sqs-radius': '2px' },
+    studio: { '--sqs-accent': '#c2410c', '--sqs-text': '#2a2118', '--sqs-bg': '#fffaf2', '--sqs-list-bg': '#fffaf2', '--sqs-border-color': '#8a7a66', '--sqs-muted': '#6b5d4d', '--sqs-invalid': '#b3261e', '--sqs-radius': '24px' },
+    compact: { '--sqs-font-size': '.875rem', '--sqs-padding-block': '.25em', '--sqs-padding-inline': '.5em', '--sqs-radius': '4px' },
   }
-  let state = { colors: {}, sizes: {} }
-  let mode = 'light'
-  const preview = $('#preview')
-  const color = (k, m = mode) => state.colors[k]?.[m] ?? COLORS[k][m]
-  const size = k => state.sizes[k] ?? SIZES[k].def
-  const fmt = n => String(+n.toFixed(4))
-  for (const input of $$('[data-size]', form)) Object.assign(input, SIZES[input.dataset.size])
 
-  const luminance = hex => {
-    const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const rgba = css => {
+    canvas.clearRect(0, 0, 1, 1)
+    canvas.fillStyle = '#000'
+    canvas.fillStyle = css
+    canvas.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data
+    return [r, g, b, a / 255]
+  }
+  const flatten = (top, below) => top[3] >= 1 ? top : [0, 1, 2].map(i => top[i] * top[3] + below[i] * (1 - top[3])).concat(1)
+  const luminance = c => {
+    const [r, g, b] = c.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
   const ratio = (a, b) => {
     const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m)
     return (x + 0.05) / (y + 0.05)
   }
 
-  // Only a change between enough and too weak is announced, not every slider step
+  // Read from the rendered preview, so any value works, also light-dark() and mixes. Only a change between enough and too weak is announced.
   let lastOk = null
-  const render = () => {
-    const lines = []
-    for (const [k, c] of Object.entries(COLORS)) {
-      if (!state.colors[k]) { preview.style.removeProperty(c.token); continue }
-      const l = color(k, 'light'), d = color(k, 'dark')
-      const value = l === d ? l : `light-dark(${l}, ${d})`
-      preview.style.setProperty(c.token, value)
-      lines.push(`  ${c.token}: ${value};`)
-    }
-    for (const [k, s] of Object.entries(SIZES)) {
-      const v = size(k)
-      if (v === s.def) { preview.style.removeProperty(s.token); continue }
-      preview.style.setProperty(s.token, fmt(v) + s.unit)
-      lines.push(`  ${s.token}: ${fmt(v)}${s.unit};`)
-    }
-    $('#css-output').textContent = lines.length
-      ? `/* Any container works instead of :root. */\n:root {\n${lines.join('\n')}\n}`
-      : '/* No CSS variables changed yet. */'
-    for (const input of $$('[data-color]', form)) input.value = color(input.dataset.color)
-    for (const input of $$('[data-size]', form)) {
-      const k = input.dataset.size
-      input.value = size(k)
-      $(`output[for="${input.id}"]`).textContent = fmt(size(k)) + SIZES[k].unit
+  const contrast = () => {
+    const page = flatten(rgba(getComputedStyle(preview).backgroundColor), [255, 255, 255, 1])
+    const pair = (selector, fg, bg) => {
+      const s = getComputedStyle($(selector))
+      const back = flatten(rgba(s.backgroundColor), page)
+      return [flatten(rgba(s[fg]), back), bg === 'self' ? back : flatten(rgba(s[bg]), page)]
     }
     const checks = [
-      ['Text on field', color('text'), color('bg'), 4.5],
-      ['Placeholder on field', color('muted'), color('bg'), 4.5],
-      ['Border on field', color('border'), color('bg'), 3],
-      ['Accent on list', color('accent'), color('surface'), 3],
+      ['Text on field', ...pair('#p-default', 'color', 'self'), 4.5],
+      ['Placeholder on field', ...pair('#p-placeholder', 'color', 'self'), 4.5],
+      ['Border on field', ...pair('#p-default', 'borderTopColor', 'backgroundColor'), 3],
+      ['Checked option in the list box', ...pair('#p-listbox option:checked', 'color', 'self'), 4.5],
+      ['Disabled text on disabled field', ...pair('#p-disabled', 'color', 'self'), 3],
     ].map(([name, a, b, min]) => ({ name, min, r: ratio(a, b), ok: ratio(a, b) >= min }))
-    $('#contrast-mode').textContent = mode
+    $('#contrast-mode').textContent = preview.dataset.scheme ?? 'light'
     $('#contrast').innerHTML = checks.map(({ name, min, r, ok }) =>
       `<li><span>${name}</span><span class="value" data-ok="${ok}">${r.toFixed(1)}:1 · ${ok ? 'enough' : 'too weak'}</span><small>needs at least ${min}:1</small></li>`).join('')
     const changed = lastOk ? checks.filter((c, i) => c.ok !== lastOk[i]) : []
@@ -283,34 +255,161 @@ if (form) {
     lastOk = checks.map(c => c.ok)
   }
 
+  // an unset picker shows the real default: the select reads it from its own private twin of the variable
+  const hex = css => '#' + rgba(css).slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('')
+  const probe = $('#p-default')
+  const syncPickers = () => {
+    const keep = probe.style.color
+    for (const picker of $$('[data-pick]', form)) {
+      if ($(`[data-var="${picker.dataset.pick}"]`, form).value.trim()) continue
+      probe.style.color = `var(--_sqs-${picker.dataset.pick.slice(6)})`
+      picker.value = hex(getComputedStyle(probe).color)
+    }
+    probe.style.color = keep
+  }
+
+  const render = () => {
+    const lines = []
+    for (const input of inputs) {
+      const value = input.value.trim()
+      if (value) {
+        preview.style.setProperty(input.dataset.var, value)
+        lines.push(`  ${input.dataset.var}: ${value};`)
+      } else {
+        preview.style.removeProperty(input.dataset.var)
+      }
+    }
+    $('#css-output').textContent = lines.length
+      ? `/* Any container works instead of :root. */\n:root {\n${lines.join('\n')}\n}`
+      : '/* No CSS variables changed yet. */'
+    $('#changed').textContent = lines.length ? `${lines.length} changed` : 'none changed'
+    syncPickers()
+    contrast()
+  }
+
   form.addEventListener('submit', e => e.preventDefault())
-  for (const input of $$('[data-color]', form)) {
-    input.addEventListener('input', () => {
-      const k = input.dataset.color
-      state.colors[k] = { ...state.colors[k], [mode]: input.value }
+  for (const input of inputs) input.addEventListener('input', render)
+  for (const picker of $$('[data-pick]', form)) {
+    picker.addEventListener('input', () => {
+      $(`[data-var="${picker.dataset.pick}"]`, form).value = picker.value
       render()
     })
   }
-  for (const input of $$('[data-size]', form)) {
-    input.addEventListener('input', () => { state.sizes[input.dataset.size] = +input.value; render() })
+  const set = values => {
+    for (const input of inputs) input.value = values[input.dataset.var] ?? ''
+    for (const picker of $$('[data-pick]', form)) {
+      const value = values[picker.dataset.pick]
+      if (/^#[0-9a-f]{6}$/i.test(value ?? '')) picker.value = value
+    }
+    render()
   }
-  $('#preset').addEventListener('change', e => {
-    state = structuredClone({ colors: {}, sizes: {}, ...PRESETS[e.target.value] })
-    render()
-  })
+  $('#preset').addEventListener('change', e => set(PRESETS[e.target.value]))
   $('#reset').addEventListener('click', () => {
-    state = { colors: {}, sizes: {} }
     $('#preset').value = 'standard'
-    render()
+    set({})
     announce('Everything reset')
   })
   $('#preview-scheme').addEventListener('change', e => {
-    mode = e.target.value
-    preview.dataset.scheme = mode
-    $('#color-mode').textContent = mode === 'light' ? 'Light' : 'Dark'
-    $('#color-other').textContent = mode === 'light' ? 'Dark' : 'Light'
+    preview.dataset.scheme = e.target.value
     render()
   })
   $('#preview-dir').addEventListener('change', e => { preview.dir = e.target.value })
+  $('#open-list').addEventListener('click', () => $('#p-groups').showPicker?.())
+  $('#focus-field').addEventListener('click', () => $('#p-default').focus({ focusVisible: true }))
   render()
+}
+
+// Variables page: search and filter by part. Without JavaScript every card stays visible.
+const vbar = $('.vfilter')
+if (vbar) {
+  const box = $('#vsearch')
+  const out = $('#vcount')
+  let part = 'all'
+  const mark = () => {
+    for (const other of $$('button', vbar)) {
+      other.setAttribute('aria-pressed', String(other.dataset.part === part))
+      other.classList.toggle('primary', other.dataset.part === part)
+    }
+  }
+  const apply = () => {
+    const words = box.value.toLowerCase().split(/\s+/).filter(Boolean)
+    const all = $$('.vcard')
+    let shown = 0
+    for (const card of all) {
+      card.hidden = (part !== 'all' && card.dataset.part !== part) || !words.every(word => card.dataset.search.includes(word))
+      if (!card.hidden) shown++
+    }
+    // a step with no card left hides its heading and its intro too
+    for (const cards of $$('.vcards')) {
+      const empty = !$$('.vcard', cards).some(card => !card.hidden)
+      for (let node = cards.previousElementSibling; node; node = node.previousElementSibling) {
+        node.hidden = empty
+        if (node.localName === 'h2') break
+      }
+      cards.hidden = empty
+    }
+    out.textContent = shown === all.length ? '' : `${shown} of ${all.length} variables shown`
+    return shown
+  }
+  const settle = () => announce(`${apply()} variables shown`)
+  vbar.addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    part = button.dataset.part
+    mark()
+    settle()
+  })
+  let timer
+  box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(settle, 250) })
+  box.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const first = $$('.vcard').find(card => !card.hidden)
+    if (first) location.hash = first.id
+  })
+  // a link to a hidden card, from the pictures or from outside, clears the filter first
+  const reveal = () => {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    if (target && (target.hidden || target.closest('[hidden]'))) {
+      box.value = ''
+      part = 'all'
+      mark()
+      apply()
+      target.scrollIntoView()
+    }
+  }
+  addEventListener('hashchange', reveal)
+  reveal()
+}
+
+// anatomy pictures: hovering, focusing or tapping a place or its legend entry lights up both
+for (const figure of document.querySelectorAll('.anat')) {
+  // the numbers on a phone keep their size on screen, however far the picture is scaled down
+  const sizes = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const svg = target.querySelector('svg.n')
+      if (svg && target.clientWidth) /** @type {HTMLElement} */ (target).style.setProperty('--k', (svg.viewBox.baseVal.width / target.clientWidth).toFixed(3))
+    }
+  })
+  for (const box of figure.querySelectorAll('.anat-box')) sizes.observe(box)
+  let pinned = ''
+  const show = (/** @type {string} */ name) => {
+    figure.classList.toggle('has-on', Boolean(name))
+    for (const item of figure.querySelectorAll('[data-v]')) item.classList.toggle('on', item.getAttribute('data-v') === name)
+  }
+  const target = (/** @type {Event} */ event) => /** @type {Element | null} */ (event.target)?.closest?.('[data-v]')?.getAttribute('data-v') ?? ''
+  figure.addEventListener('pointerover', event => show(target(event) || pinned))
+  figure.addEventListener('pointerleave', () => show(pinned))
+  figure.addEventListener('focusin', event => show(target(event) || pinned))
+  figure.addEventListener('focusout', () => show(pinned))
+  figure.addEventListener('click', event => {
+    const name = target(event)
+    if (!name || /** @type {Element} */ (event.target).closest('a')) return
+    pinned = pinned === name ? '' : name
+    show(pinned)
+    // in a figure with several pictures, bring the tapped place into view
+    if (pinned && /** @type {Element} */ (event.target).closest('li')) {
+      figure.querySelector(`.z[data-v="${pinned}"]`)?.closest('.anat-tile')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+  })
 }

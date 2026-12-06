@@ -123,7 +123,7 @@ test('claims on the site match their sources', () => {
   expect(ci).toMatch(/^\s+push:/m)
   expect(ci).toMatch(/^\s+pull_request:/m)
   const gzip = gzipSync(readFileSync('dist/squirrel-select.css'), { level: 9 }).length
-  expect(read('compare.html'), 'size on the compare page').toContain(`${(gzip / 1000).toFixed(1)} kB CSS`)
+  expect(read('compare.html'), 'size on the compare page').toContain(`${(gzip / 1000).toFixed(2)} kB CSS`)
   expect(index, 'screen readers are named only as tested').not.toMatch(/VoiceOver/)
   expect(index, 'the start page does not name other libraries').not.toMatch(/Tom Select|Choices\.js|Slim Select|daisyUI|When to pick/i)
 })

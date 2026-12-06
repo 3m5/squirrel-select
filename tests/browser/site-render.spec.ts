@@ -74,13 +74,13 @@ test('text keeps its contrast over gradients and images', async ({ browser }) =>
               for (const b of range.getClientRects()) if (b.width > 2 && b.height > 2) rects.push({ x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height })
             }
             const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700)
-            return { color: s.color, rects, need: large ? 3 : 4.5, text: (e.textContent ?? '').trim().slice(0, 40) }
+            return { color: e instanceof SVGElement ? s.fill : s.color, rects, need: large ? 3 : 4.5, text: (e.textContent ?? '').trim().slice(0, 40) }
           })
           const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])
           info.rects = info.rects.filter(r => r.x >= 0 && r.y >= 0 && r.x + r.width <= size[0] && r.y + r.height <= size[1])
           if (!info.rects.length) continue
           const [fg] = await toRgb(page, [info.color])
-          const style = await page.addStyleTag({ content: `${target}, ${target} * { color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important }` })
+          const style = await page.addStyleTag({ content: `${target}, ${target} * { color: transparent !important; fill: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important }` })
           let worst = Infinity
           for (const clip of info.rects) for (const px of await pixels(page, clip)) worst = Math.min(worst, ratio(fg, px))
           await style.evaluate(s => (s as Element).remove())

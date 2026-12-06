@@ -1,69 +1,101 @@
 # CSS variables
 
-Every CSS variable SquirrelSelect reads, with its default in light and dark mode and where it takes effect. How to set them: [Theming](theming.html).
+SquirrelSelect has 48 CSS variables. Eleven are enough for most designs, and every other one follows from them until you set it. How to set them: [Theming](theming.html).
 
-"Fully styled" means Chrome, Edge and Safari 27+ with a mouse or trackpad. "Field styled" means Firefox, Safari 17.5 to 26, Chrome and Edge 123 to 134, and touch devices, where the open list comes from the system. See [How it works](how-it-works.html).
+Each variable lists where it works. "Styled list" means Chrome, Edge and Safari 27 or later, where the open list is drawn by the browser from your variables. "Fallback script" means the browsers without `base-select` with a mouse, once you add the [optional script](fallback.html). Tested: Firefox on Linux. Built for, not yet tested: Chrome and Edge 125 to 134, Safari 26, Firefox on Windows and macOS. Not loaded, so the system list stays: Chrome and Edge 123 to 124, Safari 17.5 to 25, Firefox before 147. "System list" means the list the browser draws on its own: without the script, and on touch devices. The field looks the same in all three ways; the columns differ only in the open list and in the open and hover states. Firefox's system list takes only the font size from the page. See [How it works](how-it-works.html).
 
-## Colors
+## How the names work
 
-| Variable | Default light / dark | Used for | Fully styled | Field styled |
-|---|---|---|---|---|
-| `--sqs-text` | `#1c2024` / `#e4e7eb` | text in field and list | yes | yes, also in the Firefox list |
-| `--sqs-muted` | `#596370` / `#a3adb8` | placeholder, group labels, hints, disabled | yes | yes |
-| `--sqs-bg` | `#fff` / `#1b1f24` | field background | yes | yes |
-| `--sqs-list-bg` | `#fff` / `#252b32` | list background | yes | only the Firefox list |
-| `--sqs-border-color` | `#7d8691` / `#77818c` | border of field and list | yes | yes |
-| `--sqs-border-color-hover` | 45% text mixed into border | border of the field on hover | yes | yes |
-| `--sqs-accent` | `#2754c5` / `#8fb1ff` | focus ring, checkmark, border while open | yes | focus ring only |
-| `--sqs-invalid` | `#b3261e` / `#ff9b91` | error border | yes | yes |
-| `--sqs-arrow-color` | same as `--sqs-muted` | arrow color | yes | yes |
-| `--sqs-option-bg-hover` | 8% text mixed into surface | hovered and focused option | yes | no |
-| `--sqs-option-bg-selected` | 14% accent mixed into surface | checked option | yes | no |
+Names read as part, property, state: `list-border-color`, `option-bg-hover`, `border-color-open`.
 
-`--sqs-option-bg-hover` and `--sqs-option-bg-selected` are mixed from your text and accent colors. If you only change `--sqs-accent`, they follow.
+- **Colors:** `text`, `bg` and everything ending in `-color` are colors. Everything else is a size, an image or a shape.
+- **No part means the base value.** `border-color`, `border-width`, `radius` and `text` start the field, and the list and the options take them over as long as they have no name of their own. `list-border-color` changes the list only, `option-text` the options only. Only `bg` is for the field alone, because the list has `list-bg`.
+- **Lengths take a unit:** write `0px`, never `0`. Where the stylesheet calculates with a length, a bare `0` makes the whole value invalid and the default is lost; the check at the end of this page finds it.
 
-## Shape, spacing, type
+What follows from what:
 
-| Variable | Default | Used for | Fully styled | Field styled |
-|---|---|---|---|---|
-| `--sqs-font-size` | `1rem` | text size, and with it the overall size; all spacing is in `em` | yes | yes, at least `16px` on touch |
-| `--sqs-radius` | `.375rem` | field corners | yes | yes |
-| `--sqs-list-radius` | `--sqs-radius`, capped at `.75em` | corners of the open list and of list boxes; the option corners follow | yes | list boxes |
-| `--sqs-border-width` | `1px` | border width | yes | yes |
-| `--sqs-height` | `2.5em` | minimum field height; never below `24px`, and `44px` on touch | yes | yes |
-| `--sqs-padding-block` | `.5em` | padding top and bottom; one value, or two for top and bottom | yes | yes |
-| `--sqs-padding-inline` | `.75em` | padding at the start, and the default for `--sqs-arrow-inset`; one value only. The padding at the end is calculated, see [Arrow](theming.html#arrow) | yes | yes |
-| `--sqs-gap` | `.5em` | space between text and arrow, checkmark or icon and text | yes | text and arrow |
-| `--sqs-option-padding-block` | `.375em` | padding top and bottom of each option; rows stay at least `44px` high on touch | yes | list boxes, not in Safari |
-| `--sqs-arrow-width` | `.625em` | arrow width; the height is half, rounded to whole pixels | yes | yes |
-| `--sqs-arrow-height` | half of `--sqs-arrow-width` | arrow height, for images that are not twice as wide as high | yes | yes |
-| `--sqs-arrow-inset` | `--sqs-padding-inline` | distance between arrow and edge | yes | yes |
-| `--sqs-arrow-image` | the chevron | your own arrow, `none` hides it, see [Arrow](theming.html#arrow) | yes | yes |
-| `--sqs-arrow-image-open` | `--sqs-arrow-image` | arrow while the list is open | yes | no |
+| If you set | these follow, until you set them |
+|---|---|
+| `text` | `option-text`, then `option-text-selected` |
+| `border-color` | `border-color-hover`, `border-color-disabled`, `list-border-color` |
+| `border-width` | `list-border-width` |
+| `radius` | `list-radius` (at most `.75em`), then `option-radius` |
+| `muted` | `placeholder-text`, `text-disabled`, `arrow-color` |
+| `accent` | `border-color-open`, `checkmark-color`, `option-bg-selected` |
+| `padding-inline` | `arrow-inset` |
+| `arrow-width` | `arrow-height` (half of it) |
+| `arrow-image` | `arrow-image-open` |
+| `font-size` | all spacing, the height and the corners, because they are in `em` |
 
-Write lengths with a unit: `0px`, not `0`. Some values have a minimum, such as `24px` for `--sqs-height`, and a bare `0` makes the whole value invalid, so the minimum is lost.
+## Where each variable sits
 
-## Focus and open list
+Dimensions are drawn in orange. Under each picture, and on a phone instead of it, the same parts come as a list whose names link to the cards.
 
-| Variable | Default | Used for | Fully styled | Field styled |
-|---|---|---|---|---|
-| `--sqs-focus-ring` | `2px solid` accent | focus outline (shorthand) | yes | yes |
-| `--sqs-focus-offset` | `2px` | focus outline offset | yes | yes |
-| `--sqs-list-shadow` | soft shadow, stronger in dark | list shadow | yes | no |
-| `--sqs-list-max-height` | `20em` | maximum list height, also capped to the viewport | yes | no |
+<!-- variables:anatomy -->
 
-If you change colors, check the contrast in light and dark: text at least 4.5:1 on field and list, border and focus ring at least 3:1 against field and page.
+## I want to …
+
+<!-- variables:recipes -->
+
+## Each variable
+
+Every card shows the default on the left and the variable turned up on the right. Variables of the closed field are live selects, so they follow your light or dark mode; the open list is shown in pictures from Chrome. Search by name or by what you want, or filter by part:
+
+<!-- variables:filter -->
+
+## Start here
+
+Eleven variables: brand, text, borders, size and the list background. Most designs need nothing else.
+
+<!-- variables:cards:1 -->
+
+## Spacing and arrow
+
+Seven variables for how roomy the field is and for the arrow.
+
+<!-- variables:cards:2 -->
+
+## When you need it
+
+The other 30: states, your own arrow, and every detail of the open list.
+
+<!-- variables:cards:3 -->
+
+## Reference table
+
+### Start here
+
+<!-- variables:table:1 -->
+
+### Spacing and arrow
+
+<!-- variables:table:2 -->
+
+### When you need it
+
+<!-- variables:table:3 -->
+
+## Rules and traps
+
+- **Contrast.** If you change colors, check light and dark: text at least 4.5:1 on field and list, border and focus ring at least 3:1 against field and page.
+- **Focus.** `--sqs-focus-ring: none` also removes the mark from the options in the list. Keep a visible ring.
+- **Error ring.** `--sqs-invalid-ring` is a shape only, such as `inset 0 0 0 2px`. The color is always `--sqs-invalid`. A color in it makes the value invalid.
+- **Border width with several values.** `--sqs-border-width: 0 0 1px` is also used by the list. Set `--sqs-list-border-width` to give the list another border.
+- **Disabled on a colored page.** `--sqs-bg-disabled` mixes a little text color into `--sqs-bg`. If the field is transparent, set `--sqs-bg-disabled` too.
+- **A cue besides color.** The checked option shows a checkmark and a background. If you hide the checkmark with `--sqs-checkmark-size: 0px`, keep the background and make it clearly visible.
+- **Group labels.** `--sqs-option-padding-inline` moves the options, not the labels of `optgroup`s.
+- **Arrow size.** The arrow width is rounded to an even number of pixels. A larger arrow or inset also makes the space at the end grow, see [Arrow](theming.html#arrow).
 
 ## List boxes
 
-List boxes, selects with `multiple` or a `size` greater than 1, read these variables:
+List boxes, selects with `multiple` or a `size` greater than 1, are always drawn by the stylesheet in every browser. They read these variables:
 
-- `--sqs-list-bg` for the background, not `--sqs-bg`
-- `--sqs-text`, `--sqs-muted`, `--sqs-border-color`, `--sqs-border-color-hover`, `--sqs-border-width`, `--sqs-invalid`
-- `--sqs-list-radius` for the corners, by default `--sqs-radius` capped at `.75em`
-- `--sqs-accent` for the bar at checked options and for the focus ring
-- `--sqs-option-bg-selected` and `--sqs-option-bg-hover` for the rows
-- `--sqs-option-padding-block` for the row height
-- `--sqs-focus-ring`, `--sqs-focus-offset`, `--sqs-font-size`, `--sqs-list-max-height`
+<!-- variables:listboxes -->
 
-The arrow, height, padding and gap variables only apply to the field. Safari ignores colors and padding on options, so `--sqs-option-bg-selected`, `--sqs-option-bg-hover` and `--sqs-option-padding-block` have no effect there.
+The arrow, height, padding and gap variables only apply to the field. Safari ignores colors and padding on options in list boxes, so the option colors and `--sqs-option-padding-block` have no effect there.
+
+## Check your variables
+
+A typo in a variable name does nothing and shows no error. Paste this into the console of your page. It lists every `--sqs-` variable it finds in your stylesheets and style attributes that is unknown, was renamed in 1.0, has a bare `0` as a length, or has the wrong kind of value in a color variable or in `--sqs-invalid-ring`. It cannot read stylesheets from other origins.
+
+<!-- variables:check -->

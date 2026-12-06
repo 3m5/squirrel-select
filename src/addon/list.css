@@ -88,7 +88,8 @@
     cursor: not-allowed;
   }
 
-  .sqs-fb-option[data-empty] {
+  /* a selected placeholder keeps the selected text color, it sits on the selected background */
+  .sqs-fb-option[data-empty]:not([aria-selected="true"]) {
     color: var(--_sqs-placeholder);
   }
 

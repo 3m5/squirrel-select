@@ -82,11 +82,13 @@ test('the skin lays out the list like the built-in one', async ({ page }) => {
 })
 
 // the same in both ways once a page sets the list variables: set off, strong selection, no checkmark with a wider list
-const cases = {
+const cases: Record<string, string> = {
   'set-off': '--sqs-list-offset: .5em; --sqs-list-radius: .75em; --sqs-list-padding: .5em; --sqs-list-border-width: 1px 1px 3px; --sqs-option-height: 1.5em; --sqs-option-padding-block: .25em; --sqs-option-padding-inline: 1em',
   'strong': '--sqs-option-bg-selected: #2754c5; --sqs-option-text-selected: #fff; --sqs-checkmark-color: #fff; --sqs-list-padding: 0px; --sqs-option-radius: 0px; --sqs-option-height: 2.5em; --sqs-list-border-color: #2754c5',
   'plain': '--sqs-checkmark-size: 0px; --sqs-list-min-width: 22em; --sqs-list-max-width: 22em; --sqs-option-padding-block: .5em; --sqs-option-text: #3a3f45; --sqs-placeholder-text: #8a5a00; --sqs-text-disabled: #9aa0a6; --sqs-list-bg: #f6f7f9',
 }
+// the strong selection on the placeholder, the first choice of most forms
+cases['strong-empty'] = cases.strong
 const cities = '<option value="">Choose a city</option><option>Berlin</option><option selected>Dresden</option><option>Hamburg</option><option disabled>Köln (full)</option><option>München</option>'
 const clear = 'rgba(0, 0, 0, 0)'
 const accent = 'rgb(39, 84, 197)'
@@ -102,13 +104,16 @@ const variables = {
   'set-off': city(9, 17, 238, 28, 47, accent, '4px', ...plainText(['rgb(28, 32, 36)', 'oklab(0.928 -0.003 -0.026)'])),
   'strong list': ['rgb(255, 255, 255)', accent, '1px', '0px', '6px', shadow],
   'strong': city(1, 5, 254, 40, 31, 'rgb(255, 255, 255)', '0px', ...plainText(['rgb(255, 255, 255)', accent])),
+  'strong-empty list': ['rgb(255, 255, 255)', accent, '1px', '0px', '6px', shadow],
+  'strong-empty': city(1, 5, 254, 40, 31, 'rgb(255, 255, 255)', '0px', ['rgb(255, 255, 255)', accent], ['rgb(28, 32, 36)', clear], ['rgb(28, 32, 36)', clear],
+    ['rgb(28, 32, 36)', clear], ['rgb(89, 99, 112)', clear], ['rgb(28, 32, 36)', clear]),
   'plain list': ['rgb(246, 247, 249)', 'rgb(125, 134, 145)', '1px', '4px', '6px', shadow],
   'plain': city(5, 9, 342, 36, 13, accent, '2px', ...plainText(['rgb(58, 63, 69)', 'oklab(0.907 -0.003 -0.028)'], 'rgb(138, 90, 0)', 'rgb(58, 63, 69)', 'rgb(154, 160, 166)')),
 }
 
 test('the skin follows the list variables like the built-in list', async ({ page }) => {
   test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
-  await serve(page, Object.entries(cases).map(([id, style]) => `<p><select class="sqs" id="${id}" aria-label="City" style="${style}">${cities}</select></p>`).join(''),
+  await serve(page, Object.entries(cases).map(([id, style]) => `<p><select class="sqs" id="${id}" aria-label="City" style="${style}">${id === 'strong-empty' ? cities.replace(' selected>', '>').replace('value="">', 'value="" selected>') : cities}</select></p>`).join(''),
     'body { font: 16px/1.5 sans-serif; } .sqs { inline-size: 16rem; } p { margin: 0 0 24rem; }')
   const found: Record<string, unknown> = {}
   for (const id of Object.keys(cases)) {

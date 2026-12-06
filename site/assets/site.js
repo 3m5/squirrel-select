@@ -381,3 +381,35 @@ if (vbar) {
   addEventListener('hashchange', reveal)
   reveal()
 }
+
+// anatomy pictures: hovering, focusing or tapping a place or its legend entry lights up both
+for (const figure of document.querySelectorAll('.anat')) {
+  // the numbers on a phone keep their size on screen, however far the picture is scaled down
+  const sizes = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const svg = target.querySelector('svg.n')
+      if (svg && target.clientWidth) /** @type {HTMLElement} */ (target).style.setProperty('--k', (svg.viewBox.baseVal.width / target.clientWidth).toFixed(3))
+    }
+  })
+  for (const box of figure.querySelectorAll('.anat-box')) sizes.observe(box)
+  let pinned = ''
+  const show = (/** @type {string} */ name) => {
+    figure.classList.toggle('has-on', Boolean(name))
+    for (const item of figure.querySelectorAll('[data-v]')) item.classList.toggle('on', item.getAttribute('data-v') === name)
+  }
+  const target = (/** @type {Event} */ event) => /** @type {Element | null} */ (event.target)?.closest?.('[data-v]')?.getAttribute('data-v') ?? ''
+  figure.addEventListener('pointerover', event => show(target(event) || pinned))
+  figure.addEventListener('pointerleave', () => show(pinned))
+  figure.addEventListener('focusin', event => show(target(event) || pinned))
+  figure.addEventListener('focusout', () => show(pinned))
+  figure.addEventListener('click', event => {
+    const name = target(event)
+    if (!name || /** @type {Element} */ (event.target).closest('a')) return
+    pinned = pinned === name ? '' : name
+    show(pinned)
+    // in a figure with several pictures, bring the tapped place into view
+    if (pinned && /** @type {Element} */ (event.target).closest('li')) {
+      figure.querySelector(`.z[data-v="${pinned}"]`)?.closest('.anat-tile')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+  })
+}

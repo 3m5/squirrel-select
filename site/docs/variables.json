@@ -488,7 +488,7 @@
    "listbox": false,
    "demo": {
     "state": "open",
-    "value": "conic-gradient(from -45deg at 50% 100%, #c2410c 90deg, #0000 0)",
+    "value": "conic-gradient(from 135deg at 50% 0, #c2410c 90deg, #0000 0)",
     "also": {
      "--sqs-arrow-width": ".5em"
     }

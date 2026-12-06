@@ -25,7 +25,7 @@ Or from a CDN. Pin the exact version, the same as for the stylesheet:
 <script type="module" src="https://cdn.jsdelivr.net/npm/@3m5-de/squirrel-select@1.0.0/dist/fallback.js"></script>
 ```
 
-There are no options and no functions to call. Keep stylesheet and script on the same version.
+There are no options and no functions to call. Load the stylesheet and the script from the same version. The script copies the look of the list from the stylesheet by internal names that can change between versions, so with mixed versions the list silently loses its look.
 
 ## What it costs
 

@@ -26,8 +26,11 @@ function toRgb(color: string) {
   return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)]
 }
 
-test.beforeEach(async ({ page }) => {
-  test.skip(project() !== 'chromium', 'colours do not depend on the engine')
+// without a fine pointer Chromium shows its system list, which takes the option colors from the page
+const touchToo = ['the selected option keeps 4.5:1 with a strong selection']
+
+test.beforeEach(async ({ page }, { title }) => {
+  test.skip(project() !== 'chromium' && !(project() === 'chromium-touch' && touchToo.includes(title)), 'colours do not depend on the engine')
   await page.addInitScript(`window.toRgb = ${toRgb}`)
 })
 
@@ -68,4 +71,23 @@ test('placeholder option, selected and keyboard focused, keeps 4.5:1', async ({ 
     })
     expect(ratio(fg, bg), colorScheme).toBeGreaterThanOrEqual(4.5)
   }
+})
+
+test('the selected option keeps 4.5:1 with a strong selection', async ({ page }) => {
+  await gotoStates(page)
+  const strong = '--sqs-option-bg-selected: #2754c5; --sqs-option-text-selected: #fff'
+  const options = '<option>Berlin</option><option selected>Dresden</option><option>Hamburg</option>'
+  const measured = await page.evaluate(html => {
+    const rgb = (window as unknown as { toRgb: typeof toRgb }).toRgb
+    const box = document.body.appendChild(document.createElement('div'))
+    box.innerHTML = html
+    return [...box.querySelectorAll('select')].map(select => {
+      const style = getComputedStyle(select.selectedOptions[0])
+      return [select.getAttribute('aria-label')!, rgb(style.color), rgb(style.backgroundColor)] as const
+    })
+  }, [
+    `<select class="sqs" aria-label="field" style="${strong}">${options}</select>`,
+    `<select class="sqs" aria-label="list box" multiple size="3" style="${strong}">${options}</select>`,
+  ].join(''))
+  for (const [name, fg, bg] of measured) expect(ratio(fg, bg), name).toBeGreaterThanOrEqual(4.5)
 })

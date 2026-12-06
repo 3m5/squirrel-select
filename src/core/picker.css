@@ -69,6 +69,7 @@
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:checked {
+        color: var(--_sqs-option-text-selected);
         background-color: var(--_sqs-option-bg-selected);
         font-weight: 600;
       }
@@ -95,6 +96,7 @@
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option:disabled {
         cursor: not-allowed;
+        color: var(--_sqs-text-disabled);
       }
 
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) option[value=""] {

@@ -72,7 +72,7 @@ window.G = {
 const SPECIES = '<optgroup label="Tree squirrels"><option>Red squirrel</option><option selected>Grey squirrel</option><option disabled>Caucasian squirrel</option></optgroup><optgroup label="Dormice"><option>Hazel dormouse</option></optgroup>'
 const closedField = `<select class="sqs" id="s" aria-label="Species">${SPECIES}</select>`
 const optionRows = '<select class="sqs" id="s" aria-label="Species"><optgroup label="Tree squirrels"><option>Red squirrel</option><option selected>Grey squirrel</option></optgroup></select>'
-const openArrow = `<select class="sqs" id="s" aria-label="Species" style="--sqs-arrow-image-open: conic-gradient(from 135deg at 50% 0, #c2410c 90deg, #0000 0); --sqs-arrow-width: .75em">${SPECIES}</select>`
+const openArrow = `<select class="sqs" id="s" aria-label="Species" style="--sqs-arrow-image-open: conic-gradient(from 135deg at 50% 0, #c2410c 90deg, #0000 0);">${SPECIES}</select>`
 
 /**
  * Page-side geometry in natural pixels. A zone is { v, kind, val, shapes, dot, dir }:
@@ -117,25 +117,25 @@ const geometry = {
     return { clip: { x: b.x - 14, y: b.y - 20, w: b.w + 28, h: b.h + 40 }, zones: [
       z('--sqs-radius', 'measure', G.px(radius), [{ k: 'sector', cx: ccx, cy: ccy, r }], [ccx + r * Math.SQRT1_2, ccy - r * Math.SQRT1_2]),
       z('--sqs-gap', 'measure', G.px(gap), [{ k: 'band', x: arrowL - gap, y: cy, w: gap, h: ch }], [arrowL - gap / 2, cy + 3], 'u'),
-      z('--sqs-border-width', 'measure', G.px(bw), [{ k: 'dim', x1: b.x + b.w - bw, y1: b.y + b.h - 7, x2: b.x + b.w, y2: b.y + b.h - 7, t: 7 }], [b.x + b.w, b.y + b.h - 7]),
+      z('--sqs-border-width', 'measure', G.px(bw), [{ k: 'dim', x1: b.x + b.w - bw, y1: b.y + b.h / 2, x2: b.x + b.w, y2: b.y + b.h / 2, t: 7 }], [b.x + b.w, b.y + b.h / 2]),
     ] }
   })()`,
   'arrow-closed': `(() => { ${common}
     const { s, b, bw, aw, ah, inset, ar, ay } = fieldGeo()
-    const L = ar - aw, right = b.x + b.w - bw
-    return { clip: { x: L - 9, y: b.y - 2, w: right + bw + 3 - (L - 9), h: b.h + 4 }, zones: [
-      z('--sqs-arrow-height', 'measure', G.px(ah), [{ k: 'dim', x1: L - 5, y1: ay, x2: L - 5, y2: ay + ah, t: 2.5 }], [L - 5, ay], 'u'),
+    const L = ar - aw, right = b.x + b.w - bw, cx = ar - aw / 2, half = b.x + b.w - cx + 4
+    return { clip: { x: cx - half, y: b.y - 3, w: 2 * half, h: b.h + 6 }, zones: [
       z('--sqs-arrow-image', 'other', 'the chevron', [], [L, ay], 'u'),
-      z('--sqs-arrow-inset', 'measure', G.px(inset), [{ k: 'dim', x1: ar, y1: ay - 4, x2: right, y2: ay - 4, t: 2.5 }], [right, ay - 4]),
-      z('--sqs-arrow-color', 'color', G.c(s, 'var(--_sqs-arrow)'), [], [ar - aw / 4, ay + ah / 2], 'u'),
-      z('--sqs-arrow-width', 'measure', G.px(aw), [{ k: 'dim', x1: L, y1: ay + ah + 5, x2: ar, y2: ay + ah + 5, t: 2.5 }], [ar, ay + ah + 5]),
+      z('--sqs-arrow-height', 'measure', G.px(ah), [{ k: 'dim', x1: L - 6, y1: ay, x2: L - 6, y2: ay + ah, t: 2.5 }], [L - 6, ay + ah], 'd'),
+      z('--sqs-arrow-inset', 'measure', G.px(inset), [{ k: 'dim', x1: ar, y1: ay - 5, x2: right, y2: ay - 5, t: 2.5 }], [right, ay - 5], 'r'),
+      z('--sqs-arrow-color', 'color', G.c(s, 'var(--_sqs-arrow)'), [], [ar - aw / 4, ay + ah / 2], 'r'),
+      z('--sqs-arrow-width', 'measure', G.px(aw), [{ k: 'dim', x1: L, y1: ay + ah + 5, x2: ar, y2: ay + ah + 5, t: 2.5 }], [ar, ay + ah + 5], 'r'),
     ] }
   })()`,
   'arrow-open': `(() => { ${common}
-    const { b, bw, aw, ah, ar, ay } = fieldGeo()
-    const L = ar - aw, right = b.x + b.w - bw
-    return { clip: { x: L - 9, y: b.y - 2, w: right + bw + 3 - (L - 9), h: b.h + 4 }, zones: [
-      z('--sqs-arrow-image-open', 'other', 'example gradient', [], [ar - aw / 2, ay + ah / 2]),
+    const { b, aw, ar, ay, ah } = fieldGeo()
+    const cx = ar - aw / 2, half = b.x + b.w - cx + 4
+    return { clip: { x: cx - half, y: b.y - 3, w: 2 * half, h: b.h + 6 }, zones: [
+      z('--sqs-arrow-image-open', 'other', 'example gradient', [], [cx, ay + ah / 2], 'r'),
     ] }
   })()`,
 }
@@ -169,8 +169,8 @@ geometry['list-space'] = `(() => { ${common} ${listBox}
 geometry.limits = `(() => { ${common} ${listBox}
   const minW = G.m(s, 'var(--_sqs-list-min-width)'), maxW = G.m(s, 'var(--_sqs-list-max-width)'), maxH = G.m(s, 'var(--_sqs-list-max-height)')
   const wide = Math.max(maxW, L.w)
-  return { clip: { x: L.x - 30, y: f.y - 8, w: wide + 50, h: Math.max(maxH, L.h) + (L.y - f.y) + 24 }, zones: [
-    z('--sqs-list-max-height', 'measure', G.px(maxH), [{ k: 'dim', x1: L.x - 14, y1: L.y, x2: L.x - 14, y2: L.y + maxH, t: 5 }], [L.x - 14, L.y + maxH], 'd'),
+  return { clip: { x: L.x - 50, y: f.y - 8, w: wide + 70, h: Math.max(maxH, L.h) + (L.y - f.y) + 24 }, zones: [
+    z('--sqs-list-max-height', 'measure', G.px(maxH), [{ k: 'dim', x1: L.x - 34, y1: L.y, x2: L.x - 34, y2: L.y + maxH, t: 5 }], [L.x - 34, L.y + maxH], 'd'),
     z('--sqs-list-max-width', 'measure', G.px(maxW), [{ k: 'dim', x1: L.x, y1: B + 14, x2: L.x + maxW, y2: B + 14, t: 5 }], [L.x + maxW, B + 14]),
     z('--sqs-list-min-width', 'measure', G.px(minW) + ' (default)', [{ k: 'dim', x1: L.x, y1: B + 30, x2: L.x + minW, y2: B + 30, t: 5 }], [L.x + minW, B + 30], 'd'),
   ] }
@@ -222,7 +222,7 @@ const stateTiles = [
 
 /**
  * @typedef {{ v: string, kind: 'color' | 'measure' | 'other', val: string, shapes: any[], dot: number[], dir: 'u' | 'd' | 'r' }} Zone
- * @typedef {{ name?: string, body: string, state?: string, geo: string, scale: number }} Tile
+ * @typedef {{ name?: string, body: string, state?: string, geo: string, scale: number, lanes?: number[] }} Tile
  */
 /** @type {{ id: string, title: string, intro: string, alt: string, tiles: Tile[] }[]} */
 const figures = [
@@ -242,11 +242,11 @@ const figures = [
     tiles: [{ body: closedField, geo: 'field-shape', scale: 2.4 }],
   },
   {
-    id: 'arrow', title: 'The arrow', intro: 'The arrow drawn at four times its size. While the list is open it can be a different arrow.',
-    alt: 'The arrow of a closed select field at four times its size, with its height, width and distance from the edge as dimension lines and its color and image as labels. Below it the arrow while the list is open, set to an example arrow that points up.',
+    id: 'arrow', title: 'The arrow', intro: 'The arrow drawn at five times its size. While the list is open it can be a different arrow.',
+    alt: 'The arrow of a closed select field at five times its size, with its height, width and distance from the edge as dimension lines and its color and image as labels. Below it the arrow while the list is open, set to an example arrow that points up.',
     tiles: [
-      { name: 'Closed', body: closedField, geo: 'arrow-closed', scale: 4 },
-      { name: 'Open, with an example arrow set', body: openArrow, state: 'open', geo: 'arrow-open', scale: 4 },
+      { name: 'Closed', body: closedField, geo: 'arrow-closed', scale: 5, lanes: [1, 1] },
+      { name: 'Open, with an example arrow set', body: `${openArrow}<style>#s::picker(select) { opacity: 0; }</style>`, state: 'open', geo: 'arrow-open', scale: 5, lanes: [1, 1] },
     ],
   },
   { id: 'states', title: 'Field: states', intro: 'The real field in each state, and the variables that set it.', alt: '', tiles: [] },
@@ -360,7 +360,7 @@ function shapesSvg(/** @type {any[]} */ shapes, /** @type {(x: number, y: number
 }
 
 /** One svg for one tile. Leaders leave the picture upward, downward or to the right, in lanes, and end at labels (wide) or numbers (narrow). */
-function tileSvg(/** @type {any} */ m, /** @type {number} */ scale, /** @type {Record<string, number>} */ numbers, /** @type {boolean} */ wide) {
+function tileSvg(/** @type {any} */ m, /** @type {number} */ scale, /** @type {Record<string, number>} */ numbers, /** @type {boolean} */ wide, /** @type {number[]} */ lanes = [0, 0]) {
   const { clip, zones } = m
   const sw = clip.width * scale
   const sh = clip.height * scale
@@ -371,8 +371,8 @@ function tileSvg(/** @type {any} */ m, /** @type {number} */ scale, /** @type {R
   const downs = zones.filter((/** @type {Zone} */ zone) => zone.dir === 'd').sort((/** @type {Zone} */ a, /** @type {Zone} */ b) => b.dot[0] - a.dot[0])
   /** @type {Zone[]} */
   const sides = zones.filter((/** @type {Zone} */ zone) => zone.dir === 'r')
-  const padTop = ups.length * gap
-  const padBottom = downs.length * gap
+  const padTop = Math.max(ups.length, lanes[0]) * gap
+  const padBottom = Math.max(downs.length, lanes[1]) * gap
   const body = Math.max(sh, sides.length * gap)
   const y0 = padTop + (body - sh) / 2
   const th = padTop + body + padBottom
@@ -466,8 +466,8 @@ for (const figure of figures) {
       count++
       items.push(`<li data-v="${zone.v}"><span class="n">${number}</span><a href="#${zone.v.slice(2)}"><code>${zone.v}</code></a><span class="d">${esc(sentence(zone.v))}</span></li>`)
     }
-    const wide = tileSvg(m, tile.scale, numbers, true)
-    const narrow = tileSvg(m, tile.scale, numbers, false)
+    const wide = tileSvg(m, tile.scale, numbers, true, tile.lanes)
+    const narrow = tileSvg(m, tile.scale, numbers, false, tile.lanes)
     const style = `--sw:${f1(wide.sw)};--tw:${f1(wide.tw)};--thw:${f1(wide.th)};--y0w:${f1(wide.y0)};--twn:${f1(narrow.tw)};--thn:${f1(narrow.th)};--y0n:${f1(narrow.y0)}`
     const { width, height } = m.clip
     tileHtml.push(`<div class="anat-tile" style="${style}">${tile.name ? `<p class="anat-name">${esc(tile.name)}</p>` : ''}<div class="anat-box"><picture><source srcset="../assets/anatomy/${m.file}-dark.png" media="(prefers-color-scheme: dark)" width="${width}" height="${height}"><img src="../assets/anatomy/${m.file}-light.png" alt="" width="${width}" height="${height}" loading="lazy" decoding="async"></picture>${wide.svg}${narrow.svg}</div></div>`)

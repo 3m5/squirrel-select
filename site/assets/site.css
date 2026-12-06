@@ -2427,6 +2427,8 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 .anat-tiles { display: grid; gap: var(--space-1); justify-items: center; }
 .anat-tile { inline-size: 100%; }
 .anat-name { margin: 0 0 0.25rem; font-weight: 600; font-size: 0.875rem; text-align: center; }
+.anat-pair .anat-tile { padding: var(--space-0) var(--space-0) var(--space-1); border: 1px solid var(--edge); border-radius: var(--radius-m); }
+.anat-pair .anat-name { margin-block-end: var(--space-0); text-align: start; }
 .anat-box { position: relative; inline-size: min(100%, calc(var(--tw) * 1px)); margin-inline: auto; aspect-ratio: var(--tw) / var(--thw); }
 .anat-box img { position: absolute; inset-inline-start: 0; inset-block-start: calc(var(--y0w) / var(--thw) * 100%); inline-size: calc(var(--sw) / var(--tw) * 100%); block-size: auto; }
 .anat-box svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
@@ -2481,7 +2483,7 @@ main.doc .toc details[open] summary { margin-block-end: var(--space-1); }
 .st-rows .d { color: var(--ink-2); font-size: 0.8125rem; }
 
 @media (width >= 54rem) {
-  .anat-pair .anat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .anat-pair .anat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .st-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

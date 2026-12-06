@@ -57,11 +57,15 @@ function open (select: HTMLSelectElement, press: MouseEvent) {
   watch.observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'label', 'value', 'selected', 'multiple', 'size'] })
   if (select.parentNode) watch.observe(select.parentNode, { childList: true })
   select.form?.addEventListener('reset', close)
+  // a theme switch changes classes or styles somewhere above the select; the copied values must follow
+  const theme = new MutationObserver(records => records.some(r => !box.contains(r.target)) && copyTokens(select, box))
+  theme.observe(document.documentElement, { attributes: true, subtree: true })
   current = {
     select,
     box,
     done () {
       watch.disconnect()
+      theme.disconnect()
       select.form?.removeEventListener('reset', close)
       undo()
     },

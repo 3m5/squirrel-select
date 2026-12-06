@@ -143,6 +143,33 @@ test('the skin follows the list variables like the built-in list', async ({ page
   expect(found).toEqual(variables)
 })
 
+// [x from field start, y from field bottom, width, height] of every option and line, then the color of each line
+test('the skin draws separators like the built-in list', async ({ page }) => {
+  test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
+  await serve(page, `<select class="sqs" id="s" aria-label="Color"><optgroup label="Tree"><option>Red</option><option selected>Grey</option></optgroup>
+    <hr><option>Flying</option><optgroup label="Sea"><option>Blue</option></optgroup><hr><option>Other</option></select>`,
+  'body { font: 16px/1.5 sans-serif; } .sqs { inline-size: 16rem; }')
+  await expect(async () => {
+    await page.mouse.click(1, 1)
+    await page.locator('#s').click()
+    if (skinned()) await expect(list(page)).toBeVisible({ timeout: 500 })
+    else await expect.poll(() => page.locator('#s').evaluate(el => el.matches(':open')), { timeout: 500 }).toBe(true)
+  }).toPass()
+  const field = await box(page, '#s')
+  const rows = skinned() ? list(page).locator('.sqs-fb-option, .sqs-fb-separator') : page.locator('#s option, #s hr')
+  const found = (await rows.evaluateAll(els => els.map(e => ({
+    rect: e.getBoundingClientRect().toJSON(),
+    // engines mix colors with tiny differences in the last digits
+    line: e.matches('hr, .sqs-fb-separator') ? getComputedStyle(e).borderTopColor.replace(/-?\d*\.\d+/g, n => String(Math.round(Number(n) * 1000) / 1000)) : '',
+  }))))
+    .map(({ rect, line }) => [...[rect.x - field.x, rect.y - field.y - field.height, rect.width, rect.height].map(n => Math.round(n * 2) / 2), line])
+  const line = 'oklab(0.616 -0.006 -0.019 / 0.4)'
+  expect(found).toEqual([
+    [5, 28.5, 246, 32, ''], [5, 60.5, 246, 32, ''], [5, 96.5, 246, 1, line], [5, 97.5, 246, 32, ''],
+    [5, 149, 246, 32, ''], [5, 185, 246, 1, line], [5, 186, 246, 32, ''],
+  ])
+})
+
 test.describe('browsers with base-select', () => {
   test.skip(() => !['chromium', 'webkit'].includes(project()), 'desktop engines with base-select')
 
@@ -301,6 +328,27 @@ test.describe('fallback in Firefox', () => {
     expect(await border('#s')).toBe(red)
     await openSkin(page, '#t')
     expect(await border('#t')).toBe('rgb(0, 128, 0)')
+  })
+
+  test('separators take the color of the list border', async ({ page }) => {
+    await serve(page, `<select class="sqs" id="s" aria-label="Color" style="--sqs-list-border-color: rgb(200, 0, 0)">
+      <optgroup label="Tree"><option>Red</option></optgroup><optgroup label="Sea"><option>Blue</option></optgroup><hr><option>Other</option></select>
+      <p id="probe" style="border-top: 1px solid color-mix(in oklab, rgb(200, 0, 0) 40%, transparent)"></p>`)
+    await openSkin(page, '#s')
+    const expected = await page.locator('#probe').evaluate(el => getComputedStyle(el).borderTopColor)
+    const lines = await list(page).locator('[role="group"] + [role="group"], .sqs-fb-separator').evaluateAll(els => els.map(e => getComputedStyle(e).borderTopColor))
+    expect(lines).toEqual([expected, expected])
+    await expect(list(page).locator('.sqs-fb-separator')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('follows a theme switch while it is open', async ({ page }) => {
+    await serve(page, `<div id="theme"><select class="sqs" id="s" aria-label="Fruit">${options('Apple', 'Banana')}</select></div>`,
+      '.dark { color-scheme: dark; }')
+    await openSkin(page, '#s')
+    const background = () => list(page).evaluate(el => getComputedStyle(el).backgroundColor)
+    expect(await background()).toBe('rgb(255, 255, 255)')
+    await page.locator('#theme').evaluate(el => el.classList.add('dark'))
+    await expect.poll(background).toBe('rgb(37, 43, 50)')
   })
 
   test('closes when the options change, the select leaves or the form resets', async ({ page }) => {

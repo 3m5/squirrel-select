@@ -140,7 +140,7 @@
       .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))) hr {
         margin-block: .25em 0;
         border: 0;
-        border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border-color) 40%, transparent);
+        border-block-start: 1px solid color-mix(in oklab, var(--_sqs-list-border-color) 40%, transparent);
       }
 
       /* rich content: icon, text, hint; the hint is hidden in the closed field */

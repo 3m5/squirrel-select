@@ -341,14 +341,18 @@ test.describe('fallback in Firefox', () => {
     await expect(list(page).locator('.sqs-fb-separator')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  test('follows a theme switch while it is open', async ({ page }) => {
-    await serve(page, `<div id="theme"><select class="sqs" id="s" aria-label="Fruit">${options('Apple', 'Banana')}</select></div>`,
-      '.dark { color-scheme: dark; }')
+  test('follows a theme switch on the root and of the system while it is open', async ({ page }) => {
+    await serve(page, `<select class="sqs" id="s" aria-label="Fruit">${options('Apple', 'Banana')}</select>`,
+      '.dark { color-scheme: dark; } @media (prefers-color-scheme: dark) { .sqs { --sqs-list-border-color: rgb(1, 2, 3); } }')
     await openSkin(page, '#s')
-    const background = () => list(page).evaluate(el => getComputedStyle(el).backgroundColor)
-    expect(await background()).toBe('rgb(255, 255, 255)')
-    await page.locator('#theme').evaluate(el => el.classList.add('dark'))
-    await expect.poll(background).toBe('rgb(37, 43, 50)')
+    const look = () => list(page).evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor])
+    expect((await look())[0]).toBe('rgb(255, 255, 255)')
+    await page.locator('html').evaluate(el => el.classList.add('dark'))
+    await expect.poll(async () => (await look())[0]).toBe('rgb(37, 43, 50)')
+    // a value the page sets for the dark system theme is a copy, so only the listener brings it over
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(async () => (await look())[1]).toBe('rgb(1, 2, 3)')
+    await expect(list(page)).toBeVisible()
   })
 
   test('closes when the options change, the select leaves or the form resets', async ({ page }) => {

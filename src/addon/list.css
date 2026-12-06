@@ -88,7 +88,8 @@
     cursor: not-allowed;
   }
 
-  .sqs-fb-option[data-empty] {
+  /* a selected placeholder keeps the selected text color, it sits on the selected background */
+  .sqs-fb-option[data-empty]:not([aria-selected="true"]) {
     color: var(--_sqs-placeholder);
   }
 
@@ -102,7 +103,12 @@
   /* the native rule measures this margin in the smaller font of the group label */
   .sqs-fb-list > [role="group"] + [role="group"] {
     margin-block-start: calc(.25em * .8125);
-    border-block-start: 1px solid color-mix(in oklab, var(--_sqs-border-color) 40%, transparent);
+    border-block-start: 1px solid color-mix(in oklab, var(--_sqs-list-border-color) 40%, transparent);
+  }
+
+  .sqs-fb-separator {
+    margin-block-start: .25em;
+    border-block-start: 1px solid color-mix(in oklab, var(--_sqs-list-border-color) 40%, transparent);
   }
 
   .sqs-fb-option .sqs-icon {

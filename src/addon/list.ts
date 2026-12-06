@@ -32,7 +32,7 @@ export function buildList (select: HTMLSelectElement) {
 
   let group: HTMLOptGroupElement | null = null
   let parent: HTMLElement = list
-  for (const [i, option] of [...select.options].entries()) {
+  for (const option of select.querySelectorAll<HTMLOptionElement | HTMLHRElement>('option, hr')) {
     if (option.hidden) continue
     const g = option.parentElement instanceof HTMLOptGroupElement ? option.parentElement : null
     if (g !== group) {
@@ -42,7 +42,7 @@ export function buildList (select: HTMLSelectElement) {
         parent.setAttribute('role', 'group')
         const head = document.createElement('div')
         head.className = 'sqs-fb-group'
-        head.id = `${list.id}-g${i}`
+        head.id = `${list.id}-g${list.children.length}`
         head.textContent = g.label
         parent.setAttribute('aria-labelledby', head.id)
         parent.append(head)
@@ -50,10 +50,15 @@ export function buildList (select: HTMLSelectElement) {
       }
       group = g
     }
+    // ARIA allows only options and groups in a listbox, so the line is decoration, as the native one is to Firefox
+    if (option instanceof HTMLHRElement) {
+      parent.append(Object.assign(document.createElement('div'), { className: 'sqs-fb-separator', ariaHidden: 'true' }))
+      continue
+    }
     const item = document.createElement('div')
     item.className = 'sqs-fb-option'
     item.setAttribute('role', 'option')
-    item.dataset.index = String(i)
+    item.dataset.index = String(option.index)
     item.setAttribute('aria-selected', String(option.selected))
     if (option.disabled || g?.disabled) item.setAttribute('aria-disabled', 'true')
     if (option.value === '') item.dataset.empty = ''

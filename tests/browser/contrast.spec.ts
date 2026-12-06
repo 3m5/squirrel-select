@@ -88,6 +88,7 @@ test('the selected option keeps 4.5:1 with a strong selection', async ({ page })
   }, [
     `<select class="sqs" aria-label="field" style="${strong}">${options}</select>`,
     `<select class="sqs" aria-label="list box" multiple size="3" style="${strong}">${options}</select>`,
+    `<select class="sqs" aria-label="placeholder" style="${strong}"><option value="">Choose a city</option>${options.replace(' selected', '')}</select>`,
   ].join(''))
   for (const [name, fg, bg] of measured) expect(ratio(fg, bg), name).toBeGreaterThanOrEqual(4.5)
 })

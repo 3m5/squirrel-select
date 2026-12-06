@@ -148,10 +148,10 @@ test('the skin follows the list variables like the built-in list', async ({ page
   expect(found).toEqual(variables)
 })
 
-// [x from field start, y from field bottom, width, height] of every option and line, then the color of each line
+// [x from field start, y from field bottom, width, height] of every option and line, then the color of each line, which follows the list border
 test('the skin draws separators like the built-in list', async ({ page }) => {
   test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
-  await serve(page, `<select class="sqs" id="s" aria-label="Color"><optgroup label="Tree"><option>Red</option><option selected>Grey</option></optgroup>
+  await serve(page, `<select class="sqs" id="s" aria-label="Color" style="--sqs-list-border-color: rgb(200, 0, 0)"><optgroup label="Tree"><option>Red</option><option selected>Grey</option></optgroup>
     <hr><option>Flying</option><optgroup label="Sea"><option>Blue</option></optgroup><hr><option>Other</option></select>`,
   'body { font: 16px/1.5 sans-serif; } .sqs { inline-size: 16rem; }')
   await expect(async () => {
@@ -168,7 +168,7 @@ test('the skin draws separators like the built-in list', async ({ page }) => {
     line: e.matches('hr, .sqs-fb-separator') ? getComputedStyle(e).borderTopColor.replace(/-?\d*\.\d+/g, n => String(Math.round(Number(n) * 1000) / 1000)) : '',
   }))))
     .map(({ rect, line }) => [...[rect.x - field.x, rect.y - field.y - field.height, rect.width, rect.height].map(n => Math.round(n * 2) / 2), line])
-  const line = 'oklab(0.616 -0.006 -0.019 / 0.4)'
+  const line = 'oklab(0.523 0.187 0.105 / 0.4)'
   expect(found).toEqual([
     [5, 28.5, 246, 32, ''], [5, 60.5, 246, 32, ''], [5, 96.5, 246, 1, line], [5, 97.5, 246, 32, ''],
     [5, 149, 246, 32, ''], [5, 185, 246, 1, line], [5, 186, 246, 32, ''],

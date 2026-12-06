@@ -3,6 +3,7 @@ import { copyTokens } from '../addon/tokens.ts'
 
 // the select stays the object for focus, keyboard, screen readers and touch; only a real mouse click shows this list
 const fine = matchMedia('(hover: hover) and (pointer: fine)')
+const dark = matchMedia('(prefers-color-scheme: dark)')
 // keys that open or change a closed select carry on in the native picker
 const handover = new Set(['ArrowDown', 'ArrowUp', ' ', 'F4', 'PageUp', 'PageDown', 'Home', 'End'])
 // Enter would submit the form in WebKit, Escape would close an open <dialog>
@@ -57,11 +58,19 @@ function open (select: HTMLSelectElement, press: MouseEvent) {
   watch.observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'label', 'value', 'selected', 'multiple', 'size'] })
   if (select.parentNode) watch.observe(select.parentNode, { childList: true })
   select.form?.addEventListener('reset', close)
+  // the copied values follow a theme switch on the root or the body, or of the system; deeper changes wait for the next open,
+  // since watching the whole document costs every page change a full copy
+  const refresh = () => copyTokens(select, box)
+  const theme = new MutationObserver(refresh)
+  for (const el of [document.documentElement, document.body]) if (el) theme.observe(el, { attributes: true })
+  dark.addEventListener('change', refresh)
   current = {
     select,
     box,
     done () {
       watch.disconnect()
+      theme.disconnect()
+      dark.removeEventListener('change', refresh)
       select.form?.removeEventListener('reset', close)
       undo()
     },

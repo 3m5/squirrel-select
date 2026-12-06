@@ -9,7 +9,7 @@ The script loads only where the browser has anchor positioning and popovers. It 
 <img src="../assets/fallback-country-light.png" width="290" height="327" alt="Firefox with the script: the open list is styled like in Chrome, with groups, a checkmark and a dimmed disabled option" decoding="async">
 </picture>
 
-The open list in Firefox with the script, taken in Firefox with `npm run docs:fallback-shot:docker`. It uses the same [CSS variables](variables.html) as the list in Chrome. Without the script, Firefox shows its system list.
+The open list in Firefox with the script, taken in Firefox with `npm run docs:fallback-shot:docker`. It uses the same [CSS variables](variables.html) as the list in Chrome. The lines between groups are `<hr>` elements and follow `--sqs-list-border-color`. Without the script, Firefox shows its system list.
 
 ## Add it
 

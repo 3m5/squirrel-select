@@ -518,7 +518,7 @@
    "stage": 3,
    "part": "list",
    "default": "`--sqs-border-color`",
-   "text": "Border color of the list.",
+   "text": "Border color of the list, and of the lines between groups.",
    "styled": "yes",
    "fallback": "yes",
    "system": "no",
@@ -693,7 +693,7 @@
    "text": "Text color of the checked option.",
    "styled": "yes",
    "fallback": "yes",
-   "system": "only in Chrome and Edge 123 to 134, while another option is highlighted",
+   "system": "no",
    "listbox": true,
    "demo": {
     "state": "open",

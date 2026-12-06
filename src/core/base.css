@@ -53,7 +53,10 @@
       background-color: var(--_sqs-list-bg);
     }
 
-    .sqs option:checked {
+    /* list boxes only: they get the selected background too, so text and background stay a pair; focus brings the browser colors.
+       The weight shows where the font has a bold face; the bar is the second cue, WebKit keeps its system grey for both */
+    .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) option:checked {
+      font-weight: 600;
       color: var(--_sqs-option-text-selected);
     }
 
@@ -72,7 +75,7 @@
       outline-offset: var(--_sqs-focus-offset);
     }
 
-    .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):has(option[value=""]:checked) {
+    .sqs:not(:where([multiple], [size]:not([size="0"], [size="1"]))):enabled:has(option[value=""]:checked) {
       color: var(--_sqs-placeholder);
     }
 
@@ -105,11 +108,6 @@
       border-radius: var(--_sqs-option-radius);
       white-space: normal;
       background-color: transparent;
-    }
-
-    /* the weight shows where the font has a bold face; the bar below is the second cue, WebKit keeps its system grey for both */
-    .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) option:checked {
-      font-weight: 600;
     }
 
     .sqs:where([multiple]:not([size="1"]), [size]:not([size="0"], [size="1"])) optgroup {

@@ -82,11 +82,13 @@ test('the skin lays out the list like the built-in one', async ({ page }) => {
 })
 
 // the same in both ways once a page sets the list variables: set off, strong selection, no checkmark with a wider list
-const cases = {
+const cases: Record<string, string> = {
   'set-off': '--sqs-list-offset: .5em; --sqs-list-radius: .75em; --sqs-list-padding: .5em; --sqs-list-border-width: 1px 1px 3px; --sqs-option-height: 1.5em; --sqs-option-padding-block: .25em; --sqs-option-padding-inline: 1em',
   'strong': '--sqs-option-bg-selected: #2754c5; --sqs-option-text-selected: #fff; --sqs-checkmark-color: #fff; --sqs-list-padding: 0px; --sqs-option-radius: 0px; --sqs-option-height: 2.5em; --sqs-list-border-color: #2754c5',
   'plain': '--sqs-checkmark-size: 0px; --sqs-list-min-width: 22em; --sqs-list-max-width: 22em; --sqs-option-padding-block: .5em; --sqs-option-text: #3a3f45; --sqs-placeholder-text: #8a5a00; --sqs-text-disabled: #9aa0a6; --sqs-list-bg: #f6f7f9',
 }
+// the strong selection on the placeholder, the first choice of most forms
+cases['strong-empty'] = cases.strong
 const cities = '<option value="">Choose a city</option><option>Berlin</option><option selected>Dresden</option><option>Hamburg</option><option disabled>Köln (full)</option><option>München</option>'
 const clear = 'rgba(0, 0, 0, 0)'
 const accent = 'rgb(39, 84, 197)'
@@ -102,13 +104,16 @@ const variables = {
   'set-off': city(9, 17, 238, 28, 47, accent, '4px', ...plainText(['rgb(28, 32, 36)', 'oklab(0.928 -0.003 -0.026)'])),
   'strong list': ['rgb(255, 255, 255)', accent, '1px', '0px', '6px', shadow],
   'strong': city(1, 5, 254, 40, 31, 'rgb(255, 255, 255)', '0px', ...plainText(['rgb(255, 255, 255)', accent])),
+  'strong-empty list': ['rgb(255, 255, 255)', accent, '1px', '0px', '6px', shadow],
+  'strong-empty': city(1, 5, 254, 40, 31, 'rgb(255, 255, 255)', '0px', ['rgb(255, 255, 255)', accent], ['rgb(28, 32, 36)', clear], ['rgb(28, 32, 36)', clear],
+    ['rgb(28, 32, 36)', clear], ['rgb(89, 99, 112)', clear], ['rgb(28, 32, 36)', clear]),
   'plain list': ['rgb(246, 247, 249)', 'rgb(125, 134, 145)', '1px', '4px', '6px', shadow],
   'plain': city(5, 9, 342, 36, 13, accent, '2px', ...plainText(['rgb(58, 63, 69)', 'oklab(0.907 -0.003 -0.028)'], 'rgb(138, 90, 0)', 'rgb(58, 63, 69)', 'rgb(154, 160, 166)')),
 }
 
 test('the skin follows the list variables like the built-in list', async ({ page }) => {
   test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
-  await serve(page, Object.entries(cases).map(([id, style]) => `<p><select class="sqs" id="${id}" aria-label="City" style="${style}">${cities}</select></p>`).join(''),
+  await serve(page, Object.entries(cases).map(([id, style]) => `<p><select class="sqs" id="${id}" aria-label="City" style="${style}">${id === 'strong-empty' ? cities.replace(' selected>', '>').replace('value="">', 'value="" selected>') : cities}</select></p>`).join(''),
     'body { font: 16px/1.5 sans-serif; } .sqs { inline-size: 16rem; } p { margin: 0 0 24rem; }')
   const found: Record<string, unknown> = {}
   for (const id of Object.keys(cases)) {
@@ -141,6 +146,33 @@ test('the skin follows the list variables like the built-in list', async ({ page
     ])
   }
   expect(found).toEqual(variables)
+})
+
+// [x from field start, y from field bottom, width, height] of every option and line, then the color of each line, which follows the list border
+test('the skin draws separators like the built-in list', async ({ page }) => {
+  test.skip(!['chromium', 'firefox'].includes(project()), 'Chromium and the skin in Firefox')
+  await serve(page, `<select class="sqs" id="s" aria-label="Color" style="--sqs-list-border-color: rgb(200, 0, 0)"><optgroup label="Tree"><option>Red</option><option selected>Grey</option></optgroup>
+    <hr><option>Flying</option><optgroup label="Sea"><option>Blue</option></optgroup><hr><option>Other</option></select>`,
+  'body { font: 16px/1.5 sans-serif; } .sqs { inline-size: 16rem; }')
+  await expect(async () => {
+    await page.mouse.click(1, 1)
+    await page.locator('#s').click()
+    if (skinned()) await expect(list(page)).toBeVisible({ timeout: 500 })
+    else await expect.poll(() => page.locator('#s').evaluate(el => el.matches(':open')), { timeout: 500 }).toBe(true)
+  }).toPass()
+  const field = await box(page, '#s')
+  const rows = skinned() ? list(page).locator('.sqs-fb-option, .sqs-fb-separator') : page.locator('#s option, #s hr')
+  const found = (await rows.evaluateAll(els => els.map(e => ({
+    rect: e.getBoundingClientRect().toJSON(),
+    // engines mix colors with tiny differences in the last digits
+    line: e.matches('hr, .sqs-fb-separator') ? getComputedStyle(e).borderTopColor.replace(/-?\d*\.\d+/g, n => String(Math.round(Number(n) * 1000) / 1000)) : '',
+  }))))
+    .map(({ rect, line }) => [...[rect.x - field.x, rect.y - field.y - field.height, rect.width, rect.height].map(n => Math.round(n * 2) / 2), line])
+  const line = 'oklab(0.523 0.187 0.105 / 0.4)'
+  expect(found).toEqual([
+    [5, 28.5, 246, 32, ''], [5, 60.5, 246, 32, ''], [5, 96.5, 246, 1, line], [5, 97.5, 246, 32, ''],
+    [5, 149, 246, 32, ''], [5, 185, 246, 1, line], [5, 186, 246, 32, ''],
+  ])
 })
 
 test.describe('browsers with base-select', () => {
@@ -301,6 +333,31 @@ test.describe('fallback in Firefox', () => {
     expect(await border('#s')).toBe(red)
     await openSkin(page, '#t')
     expect(await border('#t')).toBe('rgb(0, 128, 0)')
+  })
+
+  test('separators take the color of the list border', async ({ page }) => {
+    await serve(page, `<select class="sqs" id="s" aria-label="Color" style="--sqs-list-border-color: rgb(200, 0, 0)">
+      <optgroup label="Tree"><option>Red</option></optgroup><optgroup label="Sea"><option>Blue</option></optgroup><hr><option>Other</option></select>
+      <p id="probe" style="border-top: 1px solid color-mix(in oklab, rgb(200, 0, 0) 40%, transparent)"></p>`)
+    await openSkin(page, '#s')
+    const expected = await page.locator('#probe').evaluate(el => getComputedStyle(el).borderTopColor)
+    const lines = await list(page).locator('[role="group"] + [role="group"], .sqs-fb-separator').evaluateAll(els => els.map(e => getComputedStyle(e).borderTopColor))
+    expect(lines).toEqual([expected, expected])
+    await expect(list(page).locator('.sqs-fb-separator')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('follows a theme switch on the root and of the system while it is open', async ({ page }) => {
+    await serve(page, `<select class="sqs" id="s" aria-label="Fruit">${options('Apple', 'Banana')}</select>`,
+      '.dark { color-scheme: dark; } @media (prefers-color-scheme: dark) { .sqs { --sqs-list-border-color: rgb(1, 2, 3); } }')
+    await openSkin(page, '#s')
+    const look = () => list(page).evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor])
+    expect((await look())[0]).toBe('rgb(255, 255, 255)')
+    await page.locator('html').evaluate(el => el.classList.add('dark'))
+    await expect.poll(async () => (await look())[0]).toBe('rgb(37, 43, 50)')
+    // a value the page sets for the dark system theme is a copy, so only the listener brings it over
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(async () => (await look())[1]).toBe('rgb(1, 2, 3)')
+    await expect(list(page)).toBeVisible()
   })
 
   test('closes when the options change, the select leaves or the form resets', async ({ page }) => {
